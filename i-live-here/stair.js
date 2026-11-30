@@ -167,6 +167,11 @@
         rows++;
         width = 0;
       }
+      // A word too long for a row is broken over as many rows as it needs.
+      while (word - gap > room) {
+        rows++;
+        word -= room;
+      }
       width += word;
     });
     return rows;
@@ -393,39 +398,108 @@
 
   /* ------------------------------------------------------------ dice */
 
-  // A die is a cube: six faces with pips, in the colours coat() gives it, all in
-  // CSS. A small one opens each line of the dice passages. Two bigger ones
-  // tumble over the left of the page all the way down.
+  // A die is a cube: a white solid with a thin edge, in the colours coat()
+  // gives it. It is drawn flat, as what the cube shows from the front: the
+  // faces that look at the reader, each one a square with its pips, pushed
+  // into the slant it has from there. A small one opens each line of the dice
+  // passages. Two bigger ones tumble over the left of the page all the way
+  // down.
 
-  // Where each face sits on the cube, 1 to 6. Opposite faces add up to seven.
-  const FACE = [
-    "",
-    "translateZ(var(--half))",
-    "rotateY(90deg) translateZ(var(--half))",
-    "rotateX(90deg) translateZ(var(--half))",
-    "rotateX(-90deg) translateZ(var(--half))",
-    "rotateY(-90deg) translateZ(var(--half))",
-    "rotateY(180deg) translateZ(var(--half))",
-  ];
-  // The turn that brings face 1 to 6 to the front.
-  const SHOW = [
-    "",
-    "",
-    "rotateY(-90deg)",
-    "rotateX(-90deg)",
-    "rotateX(90deg)",
-    "rotateY(90deg)",
-    "rotateY(180deg)",
-  ];
+  // A turn is a table of three rows that says where a point goes: x is to the
+  // right, y is down and z comes towards the reader.
+  const aboutX = (degrees) => {
+    const [c, s] = [Math.cos(degrees * RAD), Math.sin(degrees * RAD)];
+    return [
+      [1, 0, 0],
+      [0, c, -s],
+      [0, s, c],
+    ];
+  };
+  const aboutY = (degrees) => {
+    const [c, s] = [Math.cos(degrees * RAD), Math.sin(degrees * RAD)];
+    return [
+      [c, 0, s],
+      [0, 1, 0],
+      [-s, 0, c],
+    ];
+  };
+  // One turn after another: `first` is done first.
+  const after = (second, first) =>
+    second.map((row) => [0, 1, 2].map((j) => sum(row.map((value, k) => value * first[k][j]))));
+  const undo = (turn) => turn.map((_, i) => turn.map((row) => row[i]));
+
+  // The turn that takes the front of the cube to where face 1 to 6 sits.
+  // Opposite faces add up to seven.
+  const FACE = [null, aboutY(0), aboutY(90), aboutX(90), aboutX(-90), aboutY(-90), aboutY(180)];
   // A die on a step is seen a little from above and from the side.
-  const TILT = "rotateX(-20deg) rotateY(-26deg) ";
+  const TILT = after(aboutX(-20), aboutY(-26));
+
+  // Where the pips of each face are, on a face that goes from -0.5 to 0.5.
+  const PIPS = [
+    [],
+    [[0, 0]],
+    [
+      [-1, -1],
+      [1, 1],
+    ],
+    [
+      [-1, -1],
+      [0, 0],
+      [1, 1],
+    ],
+    [
+      [-1, -1],
+      [1, -1],
+      [-1, 1],
+      [1, 1],
+    ],
+    [
+      [-1, -1],
+      [1, -1],
+      [0, 0],
+      [-1, 1],
+      [1, 1],
+    ],
+    [
+      [-1, -1],
+      [-1, 0],
+      [-1, 1],
+      [1, -1],
+      [1, 0],
+      [1, 1],
+    ],
+  ];
 
   function cubeHTML() {
-    let html = '<span class="cube">';
+    // The drawing is twice as wide as a face, so that a cube seen corner first
+    // still fits in it.
+    let html = '<svg class="cube" viewBox="-1 -1 2 2">';
     for (let face = 1; face <= 6; face++) {
-      html += `<i class="pips-${face}" style="transform:${FACE[face]}"></i>`;
+      const pips = PIPS[face]
+        .map(
+          ([x, y]) => `<circle cx="${x * 0.25}" cy="${y * 0.25}" r="${face === 1 ? 0.15 : 0.1}"/>`,
+        )
+        .join("");
+      html += `<g><rect x="-0.5" y="-0.5" width="1" height="1"/>${pips}</g>`;
     }
-    return html + "</span>";
+    return html + "</svg>";
+  }
+
+  // Draw a cube as it looks once turned. A face that looks away is left out.
+  function turnCube(cube, turn) {
+    for (let face = 1; face <= 6; face++) {
+      const el = cube.children[face - 1];
+      const [across, down, towards] = after(turn, FACE[face]);
+      if (towards[2] < 0.01) {
+        el.style.display = "none";
+        continue;
+      }
+      // The face is a square in front of the cube: its two sides go where the
+      // turn sends them, and its middle is half a cube out.
+      const numbers = [across[0], down[0], across[1], down[1], across[2] / 2, down[2] / 2];
+      el.style.display = "";
+      el.setAttribute("transform", `matrix(${numbers.map((n) => n.toFixed(4)).join(" ")})`);
+    }
   }
 
   // The two big dice. Each wanders on slow sines of the scroll: a centre and a
@@ -476,7 +550,7 @@
       tumbler.el.style.setProperty("--size", size + "px");
       coat(tumbler.el, here + (y - eyeLine) / stepH);
       tumbler.el.style.transform = `translate(${px(x - size / 2)},${px(y - size / 2)})`;
-      tumbler.cube.style.transform = `rotateX(${turnX.toFixed(1)}deg) rotateY(${turnY.toFixed(1)}deg)`;
+      turnCube(tumbler.cube, after(aboutX(turnX), aboutY(turnY)));
     });
   }
 
@@ -484,8 +558,8 @@
   // just as the line faces the reader.
   function settleDie(cube, face, distance) {
     const roll = clamp(Math.abs(distance) - 0.35, 0, 3) * 130;
-    cube.style.transform =
-      TILT + `rotateX(${roll.toFixed(1)}deg) rotateY(${(roll * 0.6).toFixed(1)}deg) ` + SHOW[face];
+    const rolled = after(aboutX(roll), aboutY(roll * 0.6));
+    turnCube(cube, after(TILT, after(rolled, undo(FACE[face]))));
   }
 
   /* ------------------------------------------------------------ pictures */
@@ -517,7 +591,9 @@
       const order = pictures.length;
       const side = scatter(order * 3 + 1) < 0.5 ? "left" : "right";
       const images = segment.pictures
-        .map((image) => `<img loading="lazy" decoding="async" alt="" src="${image.src}">`)
+        .map(
+          (image) => `<span><img loading="lazy" decoding="async" alt="" src="${image.src}"></span>`,
+        )
         .join("");
 
       const el = document.createElement("button");
@@ -796,14 +872,13 @@
 
   /* ------------------------------------------------------------ fire */
 
-  // The fire is made like the dice: solids with an edge, in the same colours. A flame is
-  // a pyramid of four curved faces. The fire starts in the bottom right corner
-  // and spreads along the bottom edge, behind the stair, until it holds the
-  // whole width of the page at the end of the story.
-
-  const FLAME_FACE =
-    '<path d="M50 0C57 36 100 60 100 100L0 100C0 60 43 36 50 0Z" ' +
-    'stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
+  // The fire is made like the dice: solids with a thin edge, in the same
+  // colours. A flame is a spire on a square foot, with four curved ridges,
+  // turning on itself. It is drawn flat, as what the spire shows from the
+  // front: its outline, and the one ridge that faces the reader. The fire
+  // starts in the bottom right corner and spreads along the bottom edge,
+  // behind the stair, until it holds the whole width of the page at the end of
+  // the story.
 
   // Three sines of different lengths: a movement that never quite repeats.
   const flicker = (t, k) =>
@@ -811,20 +886,19 @@
     Math.sin(t * 3.1 + k * 5.3) * 0.3 +
     Math.sin(t * 5.3 + k * 1.3) * 0.2;
 
-  function flameHTML(base, height) {
-    const reach = base / 2; // from the middle of the flame to the middle of a face
-    const faceWidth = 2 * reach * Math.tan(Math.PI / 4);
-    const faceHeight = Math.sqrt(height * height + reach * reach);
-    const lean = Math.atan(reach / height) / RAD;
-    let html = "";
-    for (let face = 0; face < 4; face++) {
-      html +=
-        `<svg viewBox="0 0 100 100" preserveAspectRatio="none" width="${faceWidth.toFixed(1)}" height="${faceHeight.toFixed(1)}" ` +
-        `style="left:${px(-faceWidth / 2)};transform:rotateY(${face * 90}deg) translateZ(${px(reach)}) rotateX(${lean.toFixed(2)}deg)">` +
-        FLAME_FACE +
-        "</svg>";
-    }
-    return html;
+  // One flame, standing on 0,0. `reach` is how far a corner of its foot is from
+  // its middle. A ridge is a single curve from the tip down to the foot, thin
+  // at the top and full at the bottom. The lines go on a little below the foot
+  // so that a leaning flame never shows where it ends.
+  function flameHTML(reach, height) {
+    const n = (x) => x.toFixed(1);
+    const ridge = (side) =>
+      `C${n(side * reach * 0.14)} ${n(-height * 0.64)} ${n(side * reach)} ${n(-height * 0.4)} ${n(side * reach)} 0`;
+    const up = `C${n(-reach)} ${n(-height * 0.4)} ${n(-reach * 0.14)} ${n(-height * 0.64)} 0 ${n(-height)}`;
+    return (
+      `<path d="M${n(-reach)} 40V0${up}${ridge(1)}V40"/>` +
+      `<path class="ridge" d="M0 ${n(-height)}${ridge(1)}V40"/>`
+    );
   }
 
   let flames = [];
@@ -843,10 +917,14 @@
         // How far into the story this flame catches. The first two burn from the start.
         catches: i < 2 ? -1 : 0.02 + (0.9 * i) / count,
       });
-      html += '<div class="flame">' + flameHTML(height * 0.34, height) + "</div>";
+      html += "<g>" + flameHTML(height * 0.24, height) + "</g>";
     }
-    fire.innerHTML = html;
-    fire.querySelectorAll(".flame").forEach((el, i) => (flames[i].el = el));
+    // The inner drawing starts at the bottom edge of the window.
+    fire.innerHTML = `<svg y="100%" overflow="visible">${html}</svg>`;
+    fire.querySelectorAll("g").forEach((el, i) => {
+      flames[i].el = el;
+      [flames[i].body, flames[i].ridge] = el.children;
+    });
   }
 
   function moveFire(scroll, here) {
@@ -867,14 +945,26 @@
         return;
       }
       const lean = flicker(scroll / 150 - i * 0.4, 0) * 11;
-      const turn = scroll * 0.15 + i * 37;
       const size = grown * (0.8 + 0.3 * heat);
       const stretch = 1 + flicker(scroll / 100 - i * 0.5, 2) * 0.22;
 
-      flame.el.style.display = "block";
-      flame.el.style.transform =
-        `translate3d(${px(flame.x)},0,0) rotateZ(${lean.toFixed(2)}deg) rotateX(-10deg) ` +
-        `rotateY(${turn.toFixed(1)}deg) scale(${size.toFixed(3)}) scaleY(${stretch.toFixed(3)})`;
+      // A square foot seen from the front, a quarter turn at a time: its two
+      // outer corners give the flame its width, and of the two others the one
+      // in front gives the ridge.
+      const turn = ((((scroll * 0.15 + i * 37 + 45) % 90) + 90) % 90) * RAD;
+      const [across, away] = [Math.cos(turn), Math.sin(turn)];
+
+      flame.el.style.display = "";
+      flame.el.setAttribute(
+        "transform",
+        `translate(${flame.x.toFixed(1)} 0) rotate(${lean.toFixed(2)}) ` +
+          `scale(${size.toFixed(3)} ${(size * stretch).toFixed(3)})`,
+      );
+      flame.body.setAttribute("transform", `scale(${Math.max(across, away).toFixed(3)} 1)`);
+      flame.ridge.setAttribute(
+        "transform",
+        `scale(${(across > away ? -away : across).toFixed(3)} 1)`,
+      );
     });
   }
 

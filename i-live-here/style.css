@@ -1,0 +1,463 @@
+/*
+  I live here: the look.
+
+  One typeface, the browser's own Times. Black, white and the greys between
+  them, nothing else. The dice and the fire are black solids with white edges,
+  so they hold on the white page at the top and on the black one at the bottom.
+
+  Sizes that depend on the window (--step-w, --step-h, --step-d, --font-size)
+  are set by stair.js.
+*/
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: #fff;
+  color-scheme: light;
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  background: #fff;
+  color: #000;
+  font:
+    400 1rem/1.25 "Times New Roman",
+    Times,
+    serif;
+}
+
+::selection {
+  background: #000;
+  color: #fff;
+}
+
+/* Nothing on the page is in the flow except this empty block, which gives it
+   its length. */
+#scroll {
+  width: 1px;
+}
+
+header {
+  position: fixed;
+  left: calc(50% + 3.8vw + 1rem);
+  top: 25%;
+  transform: translateY(-50%);
+  z-index: 3;
+  pointer-events: none;
+}
+header h1 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 2rem;
+  line-height: 1;
+}
+header p {
+  margin: 0.4rem 0 0;
+}
+
+/* ---------- the ground and the light ---------- */
+
+/* Everything below the ground is black. The script pulls this sheet up the
+   screen as the stair goes down. */
+#underground {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: 100%;
+  background: #000;
+}
+
+/* A faint light, at the very bottom of the story only. */
+#glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(to top, #555, transparent 40%);
+}
+
+/* ---------- the stair ---------- */
+
+main {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  perspective: 110vw;
+  perspective-origin: 50% 30%;
+  pointer-events: none;
+}
+
+#stair {
+  position: absolute;
+  left: 50%;
+  top: 25%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* A step is a slab: a front, a back, a top, a bottom and two ends. It hangs
+   from the axis of the stair by its near edge. */
+.step {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--step-w);
+  height: var(--step-h);
+  margin-top: calc(var(--step-h) / -2);
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  color: var(--ink);
+  font-size: var(--font-size);
+  line-height: 1.28;
+}
+.step > * {
+  position: absolute;
+  opacity: var(--fade, 1);
+}
+
+/* English on the front, Arabic on the back. */
+.front,
+.back {
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  background: var(--face);
+  border: 1px solid var(--top);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  pointer-events: auto;
+}
+.back {
+  transform: translateZ(calc(var(--step-d) * -1)) rotateY(180deg);
+  direction: rtl;
+}
+.front > * {
+  opacity: var(--front, 1);
+}
+.back > * {
+  opacity: var(--back, 1);
+}
+
+.step p {
+  margin: 0;
+  font-size: 1em;
+  line-height: 1.28;
+}
+.step.fire p,
+.step.quote p[lang="en"] {
+  font-style: italic;
+}
+
+.top,
+.bottom {
+  left: 0;
+  width: 100%;
+  height: var(--step-d);
+  transform-origin: 0 0;
+  transform: rotateX(-90deg);
+  pointer-events: none;
+}
+.top {
+  top: 0;
+  background: var(--top);
+}
+.bottom {
+  top: var(--step-h);
+  background: var(--bottom);
+}
+
+.end {
+  top: 0;
+  width: var(--step-d);
+  height: var(--step-h);
+  transform-origin: 0 0;
+  transform: rotateY(90deg);
+  background: var(--end);
+  pointer-events: none;
+}
+.end.outer {
+  left: 100%;
+}
+.end.inner {
+  left: 0;
+}
+
+/* ---------- Arabic ---------- */
+
+[lang="ar"],
+[lang="apc"] {
+  direction: rtl;
+}
+
+/* Lebanese unless the reader asks for Fusha. */
+body.in-fusha .lebanese,
+body:not(.in-fusha) .fusha {
+  display: none;
+}
+
+/* The switch sits in the corner and inverts whatever is under it, so it reads
+   on white and on black. */
+#arabic {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  display: flex;
+  gap: 0.8em;
+  direction: rtl;
+  color: #fff;
+  mix-blend-mode: difference;
+}
+#arabic button {
+  all: unset;
+  cursor: pointer;
+  padding: 4px 2px;
+  font-size: 1.1rem;
+  opacity: 0.45;
+}
+#arabic button[aria-pressed="true"] {
+  opacity: 1;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+#arabic button:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: 3px;
+}
+
+/* ---------- footnotes and their pictures ---------- */
+
+.note {
+  cursor: zoom-in;
+  padding: 0 0.2em;
+  margin-inline-start: 0.1em;
+  font-size: 0.62em;
+  font-style: normal;
+  line-height: 0;
+  vertical-align: super;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  pointer-events: auto;
+}
+.note:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: 2px;
+}
+.note.lit {
+  background: currentColor;
+}
+.note.lit::selection {
+  background: transparent;
+}
+
+/* A picture is a button behind the stair: greyed and almost gone until it is
+   opened. */
+.picture {
+  all: unset;
+  box-sizing: border-box;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  display: none;
+  cursor: pointer;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+.picture .frame {
+  display: flex;
+  gap: 4px;
+  opacity: 0.15;
+  filter: grayscale(1) contrast(0.8);
+  transform-origin: 0 0;
+  transition:
+    opacity 0.7s ease,
+    filter 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.picture.right .frame {
+  transform-origin: 100% 0;
+}
+.picture.on-black .frame {
+  opacity: 0.24;
+}
+.picture:hover .frame,
+.picture:focus-visible .frame {
+  opacity: 0.5;
+}
+.picture img {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+}
+
+.picture.open {
+  z-index: 6;
+}
+.picture.open .frame {
+  opacity: 1;
+  filter: none;
+  transform: translateY(var(--lift, 0px)) scale(var(--zoom, 1.35));
+}
+
+.picture .caption {
+  position: absolute;
+  top: calc(var(--zoom, 1.35) * 100% + 6px + var(--lift, 0px));
+  left: 0;
+  width: max-content;
+  max-width: min(44vw, 30rem);
+  padding: 1px 5px;
+  background: #fff;
+  color: #000;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+.picture.right .caption {
+  left: auto;
+  right: 0;
+}
+.picture.open .caption {
+  opacity: 1;
+}
+.picture:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: 3px;
+}
+
+/* ---------- dice ---------- */
+
+/* A cube of six faces. The pips are small radial gradients, one per pip,
+   placed on a three by three grid. */
+.cube {
+  --half: calc(var(--size) / 2);
+  display: block;
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  transform-style: preserve-3d;
+}
+.cube i {
+  --pip: radial-gradient(closest-side, #fff 90%, transparent);
+  position: absolute;
+  inset: 0;
+  border: 1px solid #fff;
+  background-color: #000;
+  background-repeat: no-repeat;
+  background-size: 22% 22%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.pips-1 {
+  background-image: var(--pip);
+  background-position: 50% 50%;
+  background-size: 34% 34% !important;
+}
+.pips-2 {
+  background-image: var(--pip), var(--pip);
+  background-position:
+    18% 18%,
+    82% 82%;
+}
+.pips-3 {
+  background-image: var(--pip), var(--pip), var(--pip);
+  background-position:
+    18% 18%,
+    50% 50%,
+    82% 82%;
+}
+.pips-4 {
+  background-image: var(--pip), var(--pip), var(--pip), var(--pip);
+  background-position:
+    18% 18%,
+    82% 18%,
+    18% 82%,
+    82% 82%;
+}
+.pips-5 {
+  background-image: var(--pip), var(--pip), var(--pip), var(--pip), var(--pip);
+  background-position:
+    18% 18%,
+    82% 18%,
+    50% 50%,
+    18% 82%,
+    82% 82%;
+}
+.pips-6 {
+  background-image: var(--pip), var(--pip), var(--pip), var(--pip), var(--pip), var(--pip);
+  background-position:
+    18% 18%,
+    18% 50%,
+    18% 82%,
+    82% 18%,
+    82% 50%,
+    82% 82%;
+}
+
+/* The small die that opens a line. */
+.die {
+  --size: 1.5em;
+  display: inline-block;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  margin-inline-end: 0.9em;
+  vertical-align: middle;
+  perspective: calc(var(--size) * 7);
+}
+
+/* The two big dice that tumble down the page. */
+.tumbler {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 8;
+  width: var(--size);
+  height: var(--size);
+  perspective: calc(var(--size) * 9);
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* ---------- fire ---------- */
+
+/* A row of flames along the bottom edge, behind the stair. */
+#fire {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+#fire .flame {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+}
+#fire .flame svg {
+  position: absolute;
+  bottom: 0;
+  overflow: visible;
+  transform-origin: 50% 100%;
+}

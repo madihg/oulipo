@@ -292,6 +292,7 @@ body:not(.in-fusha) .fusha {
    opened. */
 .picture {
   all: unset;
+  --solid: #fff;
   box-sizing: border-box;
   position: fixed;
   left: 0;
@@ -301,9 +302,6 @@ body:not(.in-fusha) .fusha {
   cursor: pointer;
   will-change: transform;
   -webkit-tap-highlight-color: transparent;
-}
-.picture {
-  --solid: #fff;
 }
 .picture.on-black {
   --solid: #000;

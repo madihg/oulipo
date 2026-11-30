@@ -2,9 +2,14 @@
   I live here: the look.
 
   One typeface, the browser's own Times. Black, white and the greys between
-  them, nothing else. The dice and the fire are white solids with black edges
-  on the white page, and black solids with white edges once the page is black.
-  stair.js gives them their colours in --solid and --line.
+  them, nothing else.
+
+  Two kinds of things. The page and the stair are tone: flat greys, no lines.
+  What happens on them (the dice, the fire, the pictures) is drawn: a flat
+  solid with one thin line round it. The line is the same everywhere, --hair
+  wide, black on the white page and white on the black one. The dice and the
+  fire are white solids above the ground and black ones below it; stair.js
+  gives them their colours in --solid and --line.
 
   Sizes that depend on the window (--step-w, --step-h, --step-d, --font-size)
   are set by stair.js.
@@ -12,6 +17,17 @@
 
 * {
   box-sizing: border-box;
+}
+
+/* The one line of the page: as thin as the screen can draw it. */
+:root {
+  --hair: 1px;
+  --line: #000;
+}
+@media (min-resolution: 2dppx), (-webkit-min-device-pixel-ratio: 2) {
+  :root {
+    --hair: 0.5px;
+  }
 }
 
 html {
@@ -90,7 +106,7 @@ header p {
 main {
   position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   overflow: hidden;
   perspective: 110vw;
   perspective-origin: 50% 30%;
@@ -236,11 +252,11 @@ body:not(.in-fusha) .fusha {
 #arabic button[aria-pressed="true"] {
   opacity: 1;
   text-decoration: underline;
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: var(--hair);
   text-underline-offset: 0.25em;
 }
 #arabic button:focus-visible {
-  outline: 1px dotted currentColor;
+  outline: var(--hair) dotted currentColor;
   outline-offset: 3px;
 }
 
@@ -255,12 +271,12 @@ body:not(.in-fusha) .fusha {
   line-height: 0;
   vertical-align: super;
   text-decoration: underline dotted;
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: var(--hair);
   text-underline-offset: 0.25em;
   pointer-events: auto;
 }
 .note:focus-visible {
-  outline: 1px dotted currentColor;
+  outline: var(--hair) dotted currentColor;
   outline-offset: 2px;
 }
 .note.lit {
@@ -270,10 +286,13 @@ body:not(.in-fusha) .fusha {
   background: transparent;
 }
 
-/* A picture is a button behind the stair: greyed and almost gone until it is
+/* A picture is a button behind the stair. It is a card of the same make as
+   the dice, white with a thin black edge and the other way round below the
+   ground, and what is printed on it is greyed and almost gone until it is
    opened. */
 .picture {
   all: unset;
+  --solid: #fff;
   box-sizing: border-box;
   position: fixed;
   left: 0;
@@ -284,44 +303,61 @@ body:not(.in-fusha) .fusha {
   will-change: transform;
   -webkit-tap-highlight-color: transparent;
 }
+.picture.on-black {
+  --solid: #000;
+  --line: #fff;
+}
 .picture .frame {
   display: flex;
+  align-items: flex-start;
   gap: 4px;
-  opacity: 0.15;
-  filter: grayscale(1) contrast(0.8);
   transform-origin: 0 0;
-  transition:
-    opacity 0.7s ease,
-    filter 0.7s ease,
-    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .picture.right .frame {
   transform-origin: 100% 0;
 }
-.picture.on-black .frame {
-  opacity: 0.24;
-}
-.picture:hover .frame,
-.picture:focus-visible .frame {
-  opacity: 0.5;
+.picture .frame span {
+  flex: 1 1 0;
+  min-width: 0;
+  border: var(--hair) solid var(--line);
+  background: var(--solid);
 }
 .picture img {
   display: block;
-  flex: 1 1 0;
-  min-width: 0;
   width: 100%;
   height: auto;
+  opacity: 0.15;
+  filter: grayscale(1) contrast(0.8);
+  transition:
+    opacity 0.7s ease,
+    filter 0.7s ease;
+}
+.picture.on-black img {
+  opacity: 0.24;
+}
+.picture:hover img,
+.picture:focus-visible img {
+  opacity: 0.5;
 }
 
+/* Opened, a picture grows. Its frame stays as thin as it was. */
 .picture.open {
   z-index: 6;
 }
 .picture.open .frame {
-  opacity: 1;
-  filter: none;
   transform: translateY(var(--lift, 0px)) scale(var(--zoom, 1.35));
 }
+.picture.open .frame span {
+  border-width: calc(var(--hair) / var(--zoom, 1.35));
+}
+.picture.open img {
+  opacity: 1;
+  filter: none;
+}
 
+/* A caption is written on the page: black on white above the ground, white on
+   black below it. */
 .picture .caption {
   position: absolute;
   top: calc(var(--zoom, 1.35) * 100% + 6px + var(--lift, 0px));
@@ -337,6 +373,10 @@ body:not(.in-fusha) .fusha {
   transition: opacity 0.5s;
   pointer-events: none;
 }
+.picture.on-black .caption {
+  background: #000;
+  color: #fff;
+}
 .picture.right .caption {
   left: auto;
   right: 0;
@@ -345,77 +385,34 @@ body:not(.in-fusha) .fusha {
   opacity: 1;
 }
 .picture:focus-visible {
-  outline: 1px dotted currentColor;
+  outline: var(--hair) dotted var(--line);
   outline-offset: 3px;
 }
 
-/* ---------- dice ---------- */
+/* ---------- dice and fire ---------- */
 
-/* A cube of six faces. The pips are small radial gradients, one per pip,
-   placed on a three by three grid. */
+/* Both are drawn the same way: a solid, and one thin line round it that
+   stays as thin whatever the size of the thing. */
+.cube rect,
+#fire path {
+  fill: var(--solid);
+  stroke: var(--line);
+  stroke-width: var(--hair);
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* A cube is drawn by stair.js, face by face. A face is --size wide and the
+   drawing is twice that, with the cube in its middle, so there is room for it
+   to turn. */
 .cube {
-  --half: calc(var(--size) / 2);
   display: block;
-  position: relative;
-  width: var(--size);
-  height: var(--size);
-  transform-style: preserve-3d;
+  width: calc(var(--size) * 2);
+  height: calc(var(--size) * 2);
+  margin: calc(var(--size) / -2);
 }
-.cube i {
-  --pip: radial-gradient(closest-side, var(--line) 90%, transparent);
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--line);
-  background-color: var(--solid);
-  background-repeat: no-repeat;
-  background-size: 22% 22%;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-.pips-1 {
-  background-image: var(--pip);
-  background-position: 50% 50%;
-  background-size: 34% 34% !important;
-}
-.pips-2 {
-  background-image: var(--pip), var(--pip);
-  background-position:
-    18% 18%,
-    82% 82%;
-}
-.pips-3 {
-  background-image: var(--pip), var(--pip), var(--pip);
-  background-position:
-    18% 18%,
-    50% 50%,
-    82% 82%;
-}
-.pips-4 {
-  background-image: var(--pip), var(--pip), var(--pip), var(--pip);
-  background-position:
-    18% 18%,
-    82% 18%,
-    18% 82%,
-    82% 82%;
-}
-.pips-5 {
-  background-image: var(--pip), var(--pip), var(--pip), var(--pip), var(--pip);
-  background-position:
-    18% 18%,
-    82% 18%,
-    50% 50%,
-    18% 82%,
-    82% 82%;
-}
-.pips-6 {
-  background-image: var(--pip), var(--pip), var(--pip), var(--pip), var(--pip), var(--pip);
-  background-position:
-    18% 18%,
-    18% 50%,
-    18% 82%,
-    82% 18%,
-    82% 50%,
-    82% 82%;
+.cube circle {
+  fill: var(--line);
 }
 
 /* The small die that opens a line. */
@@ -427,7 +424,6 @@ body:not(.in-fusha) .fusha {
   height: var(--size);
   margin-inline-end: 0.9em;
   vertical-align: middle;
-  perspective: calc(var(--size) * 7);
 }
 
 /* The two big dice that tumble down the page. */
@@ -438,36 +434,21 @@ body:not(.in-fusha) .fusha {
   z-index: 8;
   width: var(--size);
   height: var(--size);
-  perspective: calc(var(--size) * 9);
   pointer-events: none;
   will-change: transform;
 }
 
-/* ---------- fire ---------- */
-
-/* A row of flames along the bottom edge, behind the stair. */
+/* A row of flames along the bottom edge, behind the stair: each an outline
+   and the one ridge that faces the reader. */
 #fire {
   position: fixed;
-  inset: 0;
-  z-index: 0;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
   pointer-events: none;
 }
-#fire .flame {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 0;
-  height: 0;
-  transform-origin: 50% 100%;
-  transform-style: preserve-3d;
-}
-#fire path {
-  fill: var(--solid);
-  stroke: var(--line);
-}
-#fire .flame svg {
-  position: absolute;
-  bottom: 0;
-  overflow: visible;
-  transform-origin: 50% 100%;
+#fire .ridge {
+  fill: none;
 }

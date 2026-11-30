@@ -23,6 +23,10 @@ then half a turn later in English, on the right. The page opens on the Arabic.
   Neither has a clock: they only move when the page is scrolled.
 - The pictures sit behind the stair, greyed and almost gone. A footnote number
   opens its picture. A click on a picture walks the page to its line.
+- One line for everything that is drawn. The dice, the flames and the frames
+  of the pictures share the same thin edge (`--hair` in `style.css`), black on
+  the white page and white on the black one. The page and the stair have no
+  lines, only greys.
 - The story asks the reader not to scroll back up, the way Orpheus was asked
   not to look back. Scroll up and the text fades. The rule is lifted once the
   bottom has been reached.

@@ -14,6 +14,7 @@
   quote     true for words that are somebody else's
   pause     the silence after a segment (1 is about two and a half empty steps)
   caption   a segment with a caption carries a footnote number, counted in order
+            (a caption may put a word in italics with <i>)
   pictures  the photographs behind the line, with their size in pixels
   size      makes a picture larger than its turn in the rhythm would
 */
@@ -42,10 +43,10 @@ window.STORY = [
   },
   {
     kind: "text",
-    en: "It's June 2004. I'm a 15 year-old theater kid living in Bairut,",
+    en: "It's June 2004. I'm a 15 year-old theater kid living in Beirut,",
     lb: "حزيران ٢٠٠٤. عمري ١٥ سنة، ولد مسرح عايش ببيروت،",
     ar: "حزيران ٢٠٠٤. أنا فتى مسرح في الخامسة عشرة أعيش في بيروت،",
-    caption: "Beirut at night",
+    caption: "Beirut by night",
     pictures: [{ src: "img/02.jpg", w: 225, h: 225 }],
   },
   {
@@ -53,7 +54,7 @@ window.STORY = [
     en: "driving around the city with my cousins in their dad's white Mercedes.",
     lb: "عم نبرم بالمدينة أنا وولاد عمّي بمرسيدس بيّن البيضا.",
     ar: "أجول في المدينة مع أبناء عمّي في مرسيدس أبيهم البيضاء.",
-    caption: "White Mercedes",
+    caption: "<i>The</i> Mercedes",
     pictures: [{ src: "img/03.jpg", w: 201, h: 251 }],
   },
   {
@@ -69,7 +70,7 @@ window.STORY = [
     en: "That hot June was when we got into BO18 for the first time.",
     lb: "بهيداك حزيران الشوب فتنا عَ الـ BO18 لأول مرة.",
     ar: "في ذلك الحزيران الحار دخلنا BO18 للمرة الأولى.",
-    caption: "Club crowd, red light",
+    caption: "BO in the summer",
     pictures: [{ src: "img/05.jpg", w: 1200, h: 900 }],
   },
   {
@@ -77,7 +78,7 @@ window.STORY = [
     en: "Karim, 6'5, who now organizes armwrestling championships for a living, had started working out and",
     lb: "كريم، طولو مترين إلا شوي، يلّي هلّق بينظّم بطولات مكاسرة ليعيش، كان بلّش يلعب حديد و",
     ar: "كريم، وطوله متر وستة وتسعون، الذي ينظّم اليوم بطولات مصارعة الذراعين لكسب عيشه، كان قد بدأ يتمرّن و",
-    caption: "Armwrestling championship",
+    caption: "Karim demo-ing at LAW (Lebanese Arm Wrestling)",
     pictures: [{ src: "img/06.jpg", w: 1174, h: 844 }],
   },
   {
@@ -85,7 +86,7 @@ window.STORY = [
     en: "befriended the bouncer. A big long handshake got us into the hottest club in the city.",
     lb: "تصاحب مع البودي غارد عَ الباب. سلام طويل عريض فوّتنا عَ أسخن نادي بالمدينة.",
     ar: "صادق حارس الباب. مصافحة طويلة عريضة أدخلتنا أشهر نوادي المدينة.",
-    caption: "The bouncer",
+    caption: "<i>The</i> Bouncer",
     pictures: [{ src: "img/07.jpg", w: 1600, h: 1200 }],
   },
   {
@@ -93,7 +94,7 @@ window.STORY = [
     en: "Urban legend had it that the architect Bernard Khoury named the club BO18 after the code to the small chalet where he threw parties for the queer Lebanese community.",
     lb: "الخبرية بتقول إنو المعمار برنار خوري سمّى النادي BO18 عَ إسم كود الشاليه الزغير يلّي كان يعمل فيه سهرات للمجتمع الكويري اللبناني.",
     ar: "تقول الأسطورة المدينية إن المعمار برنار خوري سمّى النادي BO18 على اسم رمز الشاليه الصغير الذي كان يقيم فيه سهرات لمجتمع الميم اللبناني.",
-    caption: "BO18, roof open",
+    caption: "BO18, with the roof open",
     pictures: [{ src: "img/08.jpg", w: 960, h: 638 }],
   },
   {
@@ -139,7 +140,7 @@ window.STORY = [
     en: "The metal hanging from its ceiling is a direct metaphor of the dead's skeletal spines, and club goers hang from and dance with these spines as if they were dancing with embodied ghosts.",
     lb: "الحديد المعلّق بسقفو استعارة مباشرة للعمود الفقري تبع الميتين، والسهّيرة بيتعلّقوا فيه وبيرقصوا معو كأنن عم يرقصوا مع أشباح إلها جسم.",
     ar: "المعدن المتدلّي من سقفه استعارة مباشرة لفقرات الموتى، وروّاد النادي يتعلّقون بهذه الفقرات ويراقصونها كأنهم يراقصون أشباحاً تجسّدت.",
-    caption: "The spines",
+    caption: "The BO18 spines",
     pictures: [{ src: "img/12.jpg", w: 1704, h: 1136 }],
   },
   {
@@ -148,7 +149,7 @@ window.STORY = [
     en: "Khoury wanted to reimagine night life as both nightmare and dream: A bone chilling utopia.",
     lb: "خوري كان بدّو يتخيّل السهر من جديد ككابوس وحلم سوا: يوتوبيا بتقشعر العضام.",
     ar: "أراد خوري أن يعيد تخيّل حياة الليل كابوساً وحلماً معاً: يوتوبيا تقشعرّ لها العظام.",
-    caption: "BO18 crowd",
+    caption: "The BO18 crowd",
     pictures: [{ src: "img/13.jpg", w: 500, h: 500 }],
   },
   {
@@ -247,7 +248,7 @@ window.STORY = [
     en: "I told lovers there was a chance we were sleeping where Frida Kahlo",
     lb: "كنت قول للعشّاق إنو في احتمال نكون نايمين مطرح ما نامت فريدا كالو",
     ar: "كنت أقول لعشّاقي إننا ربما ننام حيث نامت فريدا كاهلو",
-    caption: "Frida Kahlo",
+    caption: "Kahlo",
     pictures: [{ src: "img/19.jpg", w: 3000, h: 2250 }],
   },
   {
@@ -256,7 +257,7 @@ window.STORY = [
     en: "or Miles Davis did, over half a century ago. And it worked.",
     lb: "أو مايلز ديفيس، من أكتر من نص قرن. وكانت تزبط.",
     ar: "أو مايلز ديفيس، قبل أكثر من نصف قرن. وكانت الحيلة تنجح.",
-    caption: "Miles Davis",
+    caption: "Davis",
     pictures: [{ src: "img/20.jpg", w: 800, h: 889 }],
   },
   {
@@ -391,8 +392,6 @@ window.STORY = [
     en: 'My neighbors are not "happy".',
     lb: "جيراني مش «مبسوطين».",
     ar: "جيراني ليسوا «سعداء».",
-    caption: "Market Street, the Tenderloin. Photo francisco.j.gonzalez, CC BY 2.0, cropped",
-    pictures: [{ src: "img/29.jpg", w: 476, h: 768 }],
   },
   {
     kind: "text",
@@ -401,7 +400,7 @@ window.STORY = [
     lb: "ما عندي سياج أبيض. الحلم الأميركي يلّي كنت مفكّر حالي لاحقو كان جسم بياخد العقل، ومتل كل الأجسام الحلوة، هوّي كمان كان جوّاتو هيكل عضمي. ما رح جرّب رمنس هالحيّ. ما في جوهرة مخبّاية بالوحل. اليوتوبيا مش العشب الأخضر أكتر عند الجيران، اليوتوبيا وقفة يلّي بيحملوا القصص يلّي بتدور وبترجع وبيقاوموها بنفس الوقت:",
     ar: "لا سياج أبيض لي. الحلم الأميركي الذي ظننت أنني أسعى إليه كان جسداً فاتناً، وككل الأجساد الفاتنة كان في داخله هو أيضاً هيكل عظمي. لن أحاول أن أُرَمنس هذا الحيّ. لا جوهرة في الخام. اليوتوبيا ليست العشب الأكثر اخضراراً، بل وقفة مَن يحملون السرديات الدوّارة ويقاومونها في آن:",
     caption: "My front yard",
-    pictures: [{ src: "img/30.png", w: 3024, h: 4032 }],
+    pictures: [{ src: "img/29.png", w: 3024, h: 4032 }],
   },
   {
     kind: "dice",
@@ -423,7 +422,7 @@ window.STORY = [
     lb: "بيروت والتندرلوين، الـ BO وكاونتربَلس، فيهن طعمة العالم التحتاني، عزيمة لنتخيّل اليوتوبيا من جديد كجهنّم بالفعل. لأنو جهنّم مطرح قوي.",
     ar: "بيروت والتندرلوين، الـ BO وكاونتربَلس، فيها مذاق العالم السفلي، دعوة إلى أن نعيد تخيّل اليوتوبيا جحيماً في الحقيقة. لأن الجحيم فضاء خصب.",
     caption: "Fra Angelico, Hell",
-    pictures: [{ src: "img/31.jpg", w: 800, h: 974 }],
+    pictures: [{ src: "img/30.jpg", w: 800, h: 974 }],
   },
   {
     kind: "text",
@@ -431,7 +430,7 @@ window.STORY = [
     lb: "«كاتاباسيس» هيّي الإسم يلّي بينعطى لقصة نزول البطل عَ جهنّم. بكل كاتاباسيس، لمّا البطل بينزل، لازم ينتبه.",
     ar: "«كاتاباسيس» هو الاسم الذي يُطلق على قصة نزول البطل إلى الجحيم. في كل كاتاباسيس، حين ينزل البطل، عليه أن ينتبه.",
     caption: "The Vision of Tundale",
-    pictures: [{ src: "img/32.jpg", w: 1260, h: 972 }],
+    pictures: [{ src: "img/31.jpg", w: 1260, h: 972 }],
   },
   {
     kind: "text",
@@ -439,7 +438,7 @@ window.STORY = [
     lb: "لازم يسمع. للدقّة يلّي بتدقّ غير شكل، للنبض التاني، للنبض المعاكس.",
     ar: "عليه أن يصغي. إلى الإيقاع الذي يدقّ دقّاً مختلفاً، إلى النبض الآخر، النبض المضادّ.",
     caption: "Leighton, The Return of Persephone",
-    pictures: [{ src: "img/33.jpg", w: 170, h: 225 }],
+    pictures: [{ src: "img/32.jpg", w: 170, h: 225 }],
   },
   {
     kind: "text",
@@ -448,7 +447,7 @@ window.STORY = [
     lb: "لأنو أي شي ممكن يصير بأي لحظة هون تحت، الزهر بيبرم والنيران بتولع، وهيك جهنّم بتطلب منّا حضور مركّز، جدّيتنا وفضولنا.",
     ar: "لأن أي شيء قد يحدث في أي لحظة هنا في الأسفل، النرد يدور والنيران تندلع، ولذلك يفرض الجحيم علينا حضوراً مركّزاً، جدّيتنا وفضولنا.",
     caption: "The solar barque",
-    pictures: [{ src: "img/34.jpg", w: 551, h: 299 }],
+    pictures: [{ src: "img/33.jpg", w: 551, h: 299 }],
   },
   {
     kind: "text",
@@ -457,7 +456,7 @@ window.STORY = [
     lb: "فقبل ما تطلعوا لفوق، بعزمكن تقعدوا معي هون تحت. هون تحت عندي كرسي، شوية شاي، وقصص من ناس عايشين هون. أنا، نحنا، عايشين هون. وعلى طول صفحة، إنتو كمان عشتوا هون.",
     ar: "فقبل أن تصعدوا من جديد، أدعوكم إلى الجلوس معي هنا في الأسفل. هنا في الأسفل عندي كرسيّ وبعض الشاي وقصص من أناس يعيشون هنا. أنا، نحن، نعيش هنا. وعلى امتداد صفحة، عشتم هنا أنتم أيضاً.",
     caption: "The Tenderloin, as the city maps it",
-    pictures: [{ src: "img/35.jpg", w: 1000, h: 1122 }],
+    pictures: [{ src: "img/34.jpg", w: 1000, h: 1122 }],
     size: 1.9,
   },
 ];

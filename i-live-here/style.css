@@ -2,8 +2,9 @@
   I live here: the look.
 
   One typeface, the browser's own Times. Black, white and the greys between
-  them, nothing else. The dice and the fire are black solids with white edges,
-  so they hold on the white page at the top and on the black one at the bottom.
+  them, nothing else. The dice and the fire are white solids with black edges
+  on the white page, and black solids with white edges once the page is black.
+  stair.js gives them their colours in --solid and --line.
 
   Sizes that depend on the window (--step-w, --step-h, --step-d, --font-size)
   are set by stair.js.
@@ -150,10 +151,15 @@ main {
   opacity: var(--back, 1);
 }
 
+/* A line that needs two rows is cut into two rows of about the same length,
+   so that no word is left alone on the second one. */
 .step p {
   margin: 0;
   font-size: 1em;
   line-height: 1.28;
+  min-width: 0;
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
 .step.fire p,
 .step.quote p[lang="en"] {
@@ -356,11 +362,11 @@ body:not(.in-fusha) .fusha {
   transform-style: preserve-3d;
 }
 .cube i {
-  --pip: radial-gradient(closest-side, #fff 90%, transparent);
+  --pip: radial-gradient(closest-side, var(--line) 90%, transparent);
   position: absolute;
   inset: 0;
-  border: 1px solid #fff;
-  background-color: #000;
+  border: 1px solid var(--line);
+  background-color: var(--solid);
   background-repeat: no-repeat;
   background-size: 22% 22%;
   backface-visibility: hidden;
@@ -454,6 +460,10 @@ body:not(.in-fusha) .fusha {
   height: 0;
   transform-origin: 50% 100%;
   transform-style: preserve-3d;
+}
+#fire path {
+  fill: var(--solid);
+  stroke: var(--line);
 }
 #fire .flame svg {
   position: absolute;

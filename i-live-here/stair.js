@@ -81,11 +81,45 @@
   let throws = []; // the steps where the dice are thrown
   let cutFor = ""; // the line width and font size the story was last cut for
 
-  const pen = document.createElement("canvas").getContext("2d");
+  // Words are measured in the page itself, in a hidden line of text, because
+  // a browser may choose another font for Arabic there than it would on a canvas.
+  const LANG = { en: "en", lb: "apc", ar: "ar" };
+  const ruler = document.createElement("div");
+  ruler.setAttribute("aria-hidden", "true");
+  ruler.style.cssText =
+    "position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;white-space:pre";
+  let measured = {}; // for each language, the width of every word with the space after it
 
-  function wordWidths(text) {
-    return text.split(" ").map((word) => pen.measureText(word + " ").width);
+  function measureWords() {
+    measured = {};
+    ruler.style.font = fontSize + "px " + FONT;
+    document.body.appendChild(ruler);
+    LANGUAGES.forEach((language) => {
+      const words = new Set([""]); // the empty word is a space on its own
+      segments.forEach((segment) => {
+        [].concat(segment[language] || []).forEach((text) => {
+          text.split(" ").forEach((word) => words.add(word));
+        });
+      });
+
+      ruler.lang = LANG[language];
+      ruler.textContent = "";
+      const spans = [...words].map((word) => {
+        const span = document.createElement("span");
+        span.style.display = "inline-block";
+        span.textContent = word + " ";
+        ruler.appendChild(span);
+        return [word, span];
+      });
+      measured[language] = new Map(
+        spans.map(([word, span]) => [word, span.getBoundingClientRect().width]),
+      );
+    });
+    ruler.remove();
   }
+
+  const wordWidths = (text, language) =>
+    text.split(" ").map((word) => measured[language].get(word));
 
   // Cut a sentence into `count` lines of about the same width. A line would
   // rather end on a comma or a full stop than a little further on.
@@ -123,14 +157,30 @@
     return lines;
   }
 
+  // How many rows a line takes once the browser has wrapped it in `room`
+  // pixels. `gap` is the width of a space, which does not count at the end of a row.
+  function rowsOf(widths, room, gap) {
+    let rows = 1;
+    let width = 0;
+    widths.forEach((word) => {
+      if (width > 0 && width + word - gap > room) {
+        rows++;
+        width = 0;
+      }
+      width += word;
+    });
+    return rows;
+  }
+
   // Turn the story into steps. The three languages are always cut into the
   // same number of lines, so that a line of English and its Arabic share a step.
+  // A step holds two rows of words and no more.
   function cutStory(lineWidth) {
-    const roomy = lineWidth * 1.62; // a step holds a line and a half comfortably, wrapped
-    const full = lineWidth * 1.82; // past this the words would spill out of it
+    const dieWidth = fontSize * 2.4; // a die and the gap after it
+    const noteWidth = fontSize * 1.1; // a footnote number
     const cut = [];
     let below = false; // are we under the ground yet?
-    pen.font = fontSize + "px " + FONT;
+    measureWords();
 
     const rest = (count) => {
       for (let i = 0; i < count; i++) cut.push({ blank: true, below });
@@ -144,59 +194,74 @@
         return;
       }
 
-      if (segment.kind === "dice") {
-        segment.en.forEach((text, i) => {
-          cut.push({ die: i + 1, en: text, lb: segment.lb[i], ar: segment.ar[i], below });
+      // The dice passages and the stanzas are lists of lines. Anything else
+      // is a single sentence.
+      const dice = segment.kind === "dice";
+      const sentences =
+        dice || segment.kind === "stanza"
+          ? segment.en.map((_, i) => ({
+              en: segment.en[i],
+              lb: segment.lb[i],
+              ar: segment.ar[i],
+            }))
+          : [segment];
+
+      sentences.forEach((sentence, s) => {
+        const room = (lineWidth - (dice ? dieWidth : 0)) * 0.97;
+        const roomy = room * 1.62; // a step holds a line and a half comfortably, wrapped
+        const full = room * 1.82; // past this the words would spill out of it
+        const lastSentence = s === sentences.length - 1;
+
+        const widths = {};
+        LANGUAGES.forEach((language) => {
+          widths[language] = wordWidths(sentence[language], language);
         });
-      } else {
-        // A stanza is a list of lines, anything else is a single sentence.
-        const sentences =
-          segment.kind === "stanza"
-            ? segment.en.map((_, i) => ({
-                en: segment.en[i],
-                lb: segment.lb[i],
-                ar: segment.ar[i],
-              }))
-            : [segment];
 
-        sentences.forEach((sentence, s) => {
-          const widths = {};
-          LANGUAGES.forEach((language) => (widths[language] = wordWidths(sentence[language])));
-
-          const cutAll = (count) => {
-            const lines = {};
-            LANGUAGES.forEach((language) => {
-              lines[language] = cutIntoLines(sentence[language], count, widths[language]);
-            });
-            return lines;
-          };
-          const fits = (lines) =>
-            LANGUAGES.every((language) =>
-              lines[language].every((line) => !line || pen.measureText(line).width <= full),
-            );
-
-          // Start from the count the longest language needs, and add a step
-          // while any line is still too wide.
-          let count = Math.max(
-            ...LANGUAGES.map((language) => Math.ceil(sum(widths[language]) / roomy)),
+        const cutAll = (count) => {
+          const lines = {};
+          LANGUAGES.forEach((language) => {
+            lines[language] = cutIntoLines(sentence[language], count, widths[language]);
+          });
+          return lines;
+        };
+        const fits = (lines) =>
+          LANGUAGES.every((language) =>
+            lines[language].every((line, i) => {
+              if (!line) return true;
+              const noted = segment.note && lastSentence && i === lines[language].length - 1;
+              const words = wordWidths(line, language);
+              const gap = measured[language].get("");
+              return (
+                sum(words) - gap <= full && rowsOf(words, room - (noted ? noteWidth : 0), gap) <= 2
+              );
+            }),
           );
-          let lines = cutAll(count);
-          for (let tries = 1; tries < 4 && !fits(lines); tries++) lines = cutAll(++count);
 
-          for (let i = 0; i < count; i++) {
-            const closesTheSegment = i === count - 1 && s === sentences.length - 1;
-            cut.push({
-              en: lines.en[i],
-              lb: lines.lb[i],
-              ar: lines.ar[i],
-              fire: segment.kind === "fire",
-              quote: !!segment.quote,
-              noted: closesTheSegment && segment.note ? segment : null, // the footnote number goes here
-              below,
-            });
-          }
-        });
-      }
+        // Start from the count the longest language needs, and add a step
+        // while any line is still too long for two rows.
+        let count = Math.max(
+          ...LANGUAGES.map((language) => Math.ceil(sum(widths[language]) / roomy)),
+        );
+        let lines = cutAll(count);
+        for (let tries = 1; tries < 8 && !fits(lines); tries++) lines = cutAll(++count);
+
+        for (let i = 0; i < count; i++) {
+          cut.push({
+            en: lines.en[i],
+            lb: lines.lb[i],
+            ar: lines.ar[i],
+            // In a dice passage, line 1 gets face 1 of the die, line 2 face 2,
+            // and so on. If a line runs over two steps the second one is
+            // indented by the width of a die.
+            die: dice && i === 0 ? s + 1 : 0,
+            indent: dice && i > 0,
+            fire: segment.kind === "fire",
+            quote: !!segment.quote,
+            noted: i === count - 1 && lastSentence && segment.note ? segment : null, // the footnote number goes here
+            below,
+          });
+        }
+      });
 
       rest(Math.round((segment.pause || 0) * 2.4));
     });
@@ -211,6 +276,15 @@
     return i < ground
       ? lerp(100, 86, i / Math.max(1, ground - 1))
       : lerp(17, 0, ease(i, ground, steps.length - 8));
+  }
+
+  // The dice and the flames are white with black edges above the ground, and
+  // black with white edges below it. They turn as the black page reaches them.
+  // `depth` is the step a thing is level with.
+  function coat(el, depth) {
+    const under = ease(depth, ground - 1, ground);
+    el.style.setProperty("--solid", grey(100 * (1 - under)));
+    el.style.setProperty("--line", under > 0.5 ? "#fff" : "#000");
   }
 
   // Each step is one twelfth of a turn further round, and one step lower.
@@ -241,11 +315,16 @@
     el.style.setProperty("--ink", step.below ? "#fff" : "#000");
     el.style.transform = placeOf(i);
     el.style.display = "none";
+    coat(el, i);
 
     if (step.blank) {
       el.innerHTML = '<div class="front"></div><div class="back"></div>' + SIDES;
     } else {
-      const die = step.die ? '<span class="die">' + cubeHTML() + "</span>" : "";
+      const die = step.die
+        ? '<span class="die">' + cubeHTML() + "</span>"
+        : step.indent
+          ? '<span class="die"></span>'
+          : "";
       const note = (language) => (step.noted ? noteHTML(step.noted, language) : "");
       el.innerHTML =
         `<div class="front">${die}<p lang="en">${step.en}${note("en")}</p></div>` +
@@ -267,13 +346,17 @@
   function layout() {
     W = innerWidth;
     H = innerHeight;
-    stepW = clamp(W * 0.38, 150, 600);
-    stepH = clamp(H * 0.092, 64, 90);
+    // Never so wide that the Arabic face, which comes closer to the eye and
+    // so looks a tenth larger, would leave a narrow window on the left.
+    stepW = clamp(W * 0.38, Math.min(150, W * 0.4), 600);
+    // Six steps separate the English of a line from its Arabic, lower down.
+    // In a low window the steps get lower too, so that the Arabic stays in it.
+    stepH = Math.min(clamp(H * 0.092, 64, 90), (H * 0.75 - 10) / 7.2);
     stepD = stepW * 0.26;
     axisGap = stepW * 0.1;
     scrollPerStep = stepH * 1.5;
     eyeLine = H * 0.25;
-    fontSize = W < 700 ? 15 : 17;
+    fontSize = W < 700 || H < 500 ? 15 : 17;
 
     root.style.setProperty("--step-w", stepW + "px");
     root.style.setProperty("--step-h", stepH + "px");
@@ -310,7 +393,7 @@
 
   /* ------------------------------------------------------------ dice */
 
-  // A die is a cube: six black faces with white pips and white edges, all in
+  // A die is a cube: six faces with pips, in the colours coat() gives it, all in
   // CSS. A small one opens each line of the dice passages. Two bigger ones
   // tumble over the left of the page all the way down.
 
@@ -391,6 +474,7 @@
       const turnY = tumbler.spin[1] * scroll + thrown * tumbler.thrown[1] + 30;
 
       tumbler.el.style.setProperty("--size", size + "px");
+      coat(tumbler.el, here + (y - eyeLine) / stepH);
       tumbler.el.style.transform = `translate(${px(x - size / 2)},${px(y - size / 2)})`;
       tumbler.cube.style.transform = `rotateX(${turnX.toFixed(1)}deg) rotateY(${turnY.toFixed(1)}deg)`;
     });
@@ -439,7 +523,8 @@
       const el = document.createElement("button");
       el.type = "button";
       el.className = "picture " + side;
-      el.setAttribute("aria-label", `Picture ${segment.note}, ${segment.caption}. Go to its step.`);
+      const plainCaption = segment.caption.replace(/<[^>]+>/g, "");
+      el.setAttribute("aria-label", `Picture ${segment.note}, ${plainCaption}. Go to its step.`);
       el.innerHTML =
         `<span class="frame">${images}</span>` +
         `<span class="caption">${segment.note}. ${segment.caption}</span>`;
@@ -511,6 +596,59 @@
 
       picture.el.style.width = px(width);
       picture.el.style.setProperty("--zoom", picture.zoom.toFixed(3));
+    });
+
+    keepPicturesApart();
+  }
+
+  // No picture may hide another. All the pictures drift at the same speed, so
+  // two of them keep the same distance all the way down, and it is enough to
+  // look at where each one is at the top of the page. Where two on the same
+  // side would overlap by more than a quarter of the smaller one, the later
+  // one moves: sideways if there is room, otherwise up or down.
+  function keepPicturesApart() {
+    const TOO_MUCH = 0.25;
+    const placed = [];
+
+    const covered = (picture, x, middle) =>
+      Math.max(
+        0,
+        ...placed
+          .filter((other) => other.side === picture.side)
+          .map((other) => {
+            const across =
+              Math.min(x + picture.width, other.x + other.width) - Math.max(x, other.x);
+            const down =
+              Math.min(middle + picture.height / 2, other.middle + other.height / 2) -
+              Math.max(middle - picture.height / 2, other.middle - other.height / 2);
+            if (across <= 0 || down <= 0) return 0;
+            const smaller = Math.min(picture.width * picture.height, other.width * other.height);
+            return (across * down) / smaller;
+          }),
+      );
+
+    pictures.forEach((picture) => {
+      const [nearest, furthest] =
+        picture.side === "left"
+          ? [8, Math.max(8, W * 0.47 - picture.width)]
+          : [Math.min(W - picture.width - 8, W * 0.53), W - picture.width - 8];
+      const across = [picture.x, nearest, furthest, (nearest + furthest) / 2];
+      const middle = picture.restY + picture.step * stepH * DRIFT + picture.nudgeY;
+
+      // Try where it is, then the other places on its side, then a little
+      // lower, a little higher, and so on until it is clear.
+      search: for (let tries = 0; tries < 24; tries++) {
+        const shift = Math.ceil(tries / 2) * (tries % 2 ? 1 : -1) * picture.height * 0.3;
+        for (const x of across) {
+          if (covered(picture, x, middle + shift) <= TOO_MUCH) {
+            picture.x = x;
+            picture.restY += shift;
+            break search;
+          }
+        }
+      }
+      picture.middle = picture.restY + picture.step * stepH * DRIFT + picture.nudgeY;
+      placed.push(picture);
     });
   }
 
@@ -658,13 +796,13 @@
 
   /* ------------------------------------------------------------ fire */
 
-  // The fire is made like the dice: black solids with white edges. A flame is
+  // The fire is made like the dice: solids with an edge, in the same colours. A flame is
   // a pyramid of four curved faces. The fire starts in the bottom right corner
   // and spreads along the bottom edge, behind the stair, until it holds the
   // whole width of the page at the end of the story.
 
   const FLAME_FACE =
-    '<path d="M50 0C57 36 100 60 100 100L0 100C0 60 43 36 50 0Z" fill="#000" stroke="#fff" ' +
+    '<path d="M50 0C57 36 100 60 100 100L0 100C0 60 43 36 50 0Z" ' +
     'stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
 
   // Three sines of different lengths: a movement that never quite repeats.
@@ -718,6 +856,9 @@
     const nearRefrain = Math.max(0, ...fireLines.map((i) => 1 - Math.abs(i - here) / 3.2));
     const ending = ease(here, steps.length - 9, steps.length - 3) * 0.7;
     const heat = 0.4 + 0.6 * Math.max(nearRefrain, ending);
+
+    // The flames stand on the bottom edge of the window.
+    coat(fire, here + (H - 50 - eyeLine) / stepH);
 
     flames.forEach((flame, i) => {
       const grown = ease(progress, flame.catches, flame.catches + 0.06);
@@ -853,10 +994,21 @@
     moveFire(scroll, here);
   }
 
+  // When the window changes size the steps change size with it, and on a
+  // narrow window the story is cut into more of them. Either way the reader
+  // stays on the line they were reading.
   let resizing;
   addEventListener("resize", () => {
     clearTimeout(resizing);
-    resizing = setTimeout(layout, 150);
+    resizing = setTimeout(() => {
+      const count = steps.length;
+      const here = scrollY / scrollPerStep - HALF_TURN;
+      const ahead = (deepest - scrollY) / scrollPerStep;
+      layout();
+      const y = ((here * steps.length) / count + HALF_TURN) * scrollPerStep;
+      deepest = y + ahead * scrollPerStep;
+      scrollTo(0, y);
+    }, 150);
   });
 
   addSwitch();

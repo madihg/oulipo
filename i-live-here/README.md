@@ -17,9 +17,10 @@ then half a turn later in English, on the right. The page opens on the Arabic.
   Fusha.
 - The page starts white and goes below ground halfway down, where it turns
   black. There is a faint light at the very bottom.
-- Black dice tumble over the left of the page. A black fire starts in the
-  bottom right corner and spreads along the bottom edge. Neither has a clock:
-  they only move when the page is scrolled.
+- Dice tumble over the left of the page. A fire starts in the bottom right
+  corner and spreads along the bottom edge. Both are white with black edges
+  while the page is white, and turn black when the black page reaches them.
+  Neither has a clock: they only move when the page is scrolled.
 - The pictures sit behind the stair, greyed and almost gone. A footnote number
   opens its picture. A click on a picture walks the page to its line.
 - The story asks the reader not to scroll back up, the way Orpheus was asked
@@ -47,9 +48,7 @@ runs. Add `#free` to the address to read without the rule.
 - 22: page 3 of the complaint in Hastings College of the Law v. City and
   County of San Francisco, N.D. Cal., case 3:20-cv-03033, filed May 4, 2020.
 - 24 to 26: Borderline at CounterPulse, December 2024.
-- 27, 28 and 30: photographs by Halim Madi.
-- 29: "Market street people" by francisco.j.gonzalez, CC BY 2.0, cropped.
-  https://www.flickr.com/photos/54752966@N06/8081807580
-- 35: drawn from San Francisco's street centerlines (DataSF). The streets the
+- 27, 28 and 29: photographs by Halim Madi.
+- 34: drawn from San Francisco's street centerlines (DataSF). The streets the
   city files under the Tenderloin are in bold.
 - The other pictures are the slides of the talk as it was given in 2025.

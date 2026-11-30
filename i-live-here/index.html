@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <script>
+      /* This page is a folder: /i-live-here becomes /i-live-here/, so that
+         style.css, story.js and img/ are found next to it. */
+      if (!/(\/|\.html?)$/.test(location.pathname))
+        location.replace(location.pathname + "/" + location.search + location.hash);
+    </script>
+    <title>I live here</title>
+    <meta
+      name="description"
+      content="A story of fire and dice, of loss and place, told down a spiral staircase in Arabic and in English."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!--
+      I live here
+      Halim Madi, 2026
+
+      A story of two places, BO18 in Beirut and CounterPulse in the Tenderloin,
+      first told on stage at the CounterPulse gala in March 2025.
+
+      story.js   the text, in English, Lebanese Arabic and Fusha
+      stair.js   the staircase, the dice, the pictures and the fire
+      style.css  the look
+    -->
+
+    <div id="underground"></div>
+    <div id="glow"></div>
+
+    <main><div id="stair"></div></main>
+
+    <header>
+      <h1>I live here</h1>
+      <p>Halim Madi</p>
+    </header>
+
+    <div id="fire" aria-hidden="true"></div>
+    <div id="scroll"></div>
+
+    <noscript><p>This story is told on a staircase that needs JavaScript to turn.</p></noscript>
+
+    <script src="story.js"></script>
+    <script src="stair.js"></script>
+  </body>
+</html>

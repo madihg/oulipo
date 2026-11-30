@@ -228,9 +228,9 @@ window.STORY = [
   { kind: "ground" },
   {
     kind: "text",
-    en: "Almost 15 years after my first BO night, I moved into the Tenderloin. It was June 2018. The Hamilton, the building I moved into on O'Farrell and Hyde, is so old there is no 13th floor because of superstition.",
-    lb: "شي ١٥ سنة بعد أول ليلة إلي بالـ BO، نقلت عَ التندرلوين. كان حزيران ٢٠١٨. الهاملتون، البناية يلّي نقلت عليها عَ زاوية أوفاريل وهايد، قديمة لدرجة ما فيها طابق ١٣ من ورا التطيّر.",
-    ar: "بعد نحو خمسة عشر عاماً من ليلتي الأولى في الـ BO، انتقلت إلى حيّ التندرلوين. كان ذلك في حزيران ٢٠١٨. الهاملتون، المبنى الذي انتقلت إليه عند تقاطع أوفاريل وهايد، قديم إلى حدّ أنْ لا طابق ثالث عشر فيه بسبب التطيّر.",
+    en: "Almost 15 years after my first BO night, I moved into the Tenderloin, in San Francisco, one of the few places I could afford. It was June 2018. The Hamilton, the building I moved into on O'Farrell and Hyde, is so old there is no 13th floor because of superstition.",
+    lb: "شي ١٥ سنة بعد أول ليلة إلي بالـ BO، نقلت عَ التندرلوين، بسان فرانسيسكو، واحد من المطارح القليلة يلّي كان فيني إدفع حقّها. كان حزيران ٢٠١٨. الهاملتون، البناية يلّي نقلت عليها عَ زاوية أوفاريل وهايد، قديمة لدرجة ما فيها طابق ١٣ من ورا التطيّر.",
+    ar: "بعد نحو خمسة عشر عاماً من ليلتي الأولى في الـ BO، انتقلت إلى حيّ التندرلوين في سان فرانسيسكو، وهو من الأماكن القليلة التي كانت في مقدوري. كان ذلك في حزيران ٢٠١٨. الهاملتون، المبنى الذي انتقلت إليه عند تقاطع أوفاريل وهايد، قديم إلى حدّ أنْ لا طابق ثالث عشر فيه بسبب التطيّر.",
     caption: "The Hamilton",
     pictures: [{ src: "img/17.jpg", w: 1400, h: 1400 }],
   },

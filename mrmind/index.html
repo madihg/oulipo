@@ -201,6 +201,13 @@
         padding-top: 18px;
         min-height: 96px;
       }
+      #transcript.ephemeral .turn.past {
+        display: none;
+      }
+      .keep {
+        font-size: 0.85em;
+        margin-left: 12px;
+      }
       .turn {
         margin: 0 0 14px;
       }
@@ -469,7 +476,12 @@
           </div>
         </div>
 
-        <div id="transcript" aria-live="polite" aria-atomic="false">
+        <div
+          id="transcript"
+          class="ephemeral"
+          aria-live="polite"
+          aria-atomic="false"
+        >
           <p class="status" id="boot">Waking MR MIND up...</p>
         </div>
 
@@ -492,6 +504,10 @@
           <button type="button" class="restart" id="restart" hidden>
             start over
           </button>
+          <label class="keep"
+            ><input type="checkbox" id="keep" /> keep the conversation on
+            screen</label
+          >
         </p>
 
         <p class="disclaimer">
@@ -579,11 +595,7 @@
         </details>
 
         <p style="margin-top: 22px">
-          The engine, the scripts it reads, the measured fidelity numbers and
-          the full list of deviations are at
-          <a href="https://github.com/madihg/oulipo/tree/main/mrmind"
-            >github.com/madihg/oulipo/tree/main/mrmind</a
-          >.
+          Code and scripts: Peggy Weil, available on request.
         </p>
 
         <details>
@@ -604,6 +616,7 @@
 
     <script type="module">
       import { Bot } from "/mrmind/engine/src/index.js";
+      import { applyOverlay, fetchLiveOverlay } from "/mrmind/admin/overlay.js";
 
       const transcript = document.getElementById("transcript");
       const boot = document.getElementById("boot");
@@ -640,7 +653,19 @@
           );
       }
 
+      // 1998: only the exchange in front of you stays on screen; older turns
+      // vanish. Peggy, Nov 10 2026: keep that as the default, with a toggle.
+      const keep = document.getElementById("keep");
+      keep.addEventListener("change", () => {
+        transcript.classList.toggle("ephemeral", !keep.checked);
+      });
+      function fade() {
+        for (const t of transcript.querySelectorAll(".turn:not(.past)"))
+          t.classList.add("past");
+      }
+
       function sayUser(text) {
+        fade();
         const p = document.createElement("p");
         p.className = "turn said";
         p.innerHTML = "<b>you said</b>" + esc(text);
@@ -698,13 +723,22 @@
         begin();
       });
 
-      fetch("/mrmind/bot.json")
-        .then((r) => {
+      // Peggy's 2026 edits (made in /mrmind/admin) sit on top of the 2001
+      // bot. If they cannot be fetched, the untouched bot still runs.
+      Promise.all([
+        fetch("/mrmind/bot.json").then((r) => {
           if (!r.ok) throw new Error("bot.json " + r.status);
           return r.json();
-        })
-        .then((p) => {
-          program = p;
+        }),
+        fetchLiveOverlay(),
+      ])
+        .then(([p, overlay]) => {
+          try {
+            program = overlay ? applyOverlay(p, overlay) : p;
+          } catch (err) {
+            console.error("overlay", err);
+            program = p;
+          }
           boot.remove();
           begin();
         })

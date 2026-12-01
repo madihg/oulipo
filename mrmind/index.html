@@ -579,11 +579,7 @@
         </details>
 
         <p style="margin-top: 22px">
-          The engine, the scripts it reads, the measured fidelity numbers and
-          the full list of deviations are at
-          <a href="https://github.com/madihg/oulipo/tree/main/mrmind"
-            >github.com/madihg/oulipo/tree/main/mrmind</a
-          >.
+          Code and scripts: Peggy Weil, available on request.
         </p>
 
         <details>
@@ -604,6 +600,7 @@
 
     <script type="module">
       import { Bot } from "/mrmind/engine/src/index.js";
+      import { applyOverlay, fetchLiveOverlay } from "/mrmind/admin/overlay.js";
 
       const transcript = document.getElementById("transcript");
       const boot = document.getElementById("boot");
@@ -698,13 +695,22 @@
         begin();
       });
 
-      fetch("/mrmind/bot.json")
-        .then((r) => {
+      // Peggy's 2026 edits (made in /mrmind/admin) sit on top of the 2001
+      // bot. If they cannot be fetched, the untouched bot still runs.
+      Promise.all([
+        fetch("/mrmind/bot.json").then((r) => {
           if (!r.ok) throw new Error("bot.json " + r.status);
           return r.json();
-        })
-        .then((p) => {
-          program = p;
+        }),
+        fetchLiveOverlay(),
+      ])
+        .then(([p, overlay]) => {
+          try {
+            program = overlay ? applyOverlay(p, overlay) : p;
+          } catch (err) {
+            console.error("overlay", err);
+            program = p;
+          }
           boot.remove();
           begin();
         })

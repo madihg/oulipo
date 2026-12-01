@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>MR MIND admin</title>
+    <link rel="icon" href="/mrmind/assets/mrmind.png" />
+    <link rel="stylesheet" href="/mrmind/admin/admin.css" />
+  </head>
+  <body>
+    <!-- Sign in -->
+    <main id="signin" class="signin" hidden>
+      <img src="/mrmind/assets/mrmind.png" alt="" width="155" height="105" />
+      <h1>MR MIND admin</h1>
+      <form id="signin-form">
+        <label>Email <input type="email" id="si-email" autocomplete="username" required /></label>
+        <label>Password <input type="password" id="si-pass" autocomplete="current-password" required /></label>
+        <button type="submit" class="primary">Sign in</button>
+        <p class="error" id="si-error"></p>
+      </form>
+    </main>
+
+    <!-- App -->
+    <div id="app" hidden>
+      <header class="top">
+        <strong class="brand">MR MIND admin</strong>
+        <nav class="tabs" role="tablist">
+          <button data-tab="topics" class="on">Topics</button>
+          <button data-tab="lists">Word lists</button>
+          <button data-tab="new">New topic</button>
+          <button data-tab="log">Change log</button>
+          <button data-tab="help">How this works</button>
+        </nav>
+        <div class="pub">
+          <span id="pub-state"></span>
+          <button id="publish" class="primary">Publish to the live page</button>
+        </div>
+        <div class="me">
+          <span id="me-name"></span>
+          <button id="pw-btn" class="link">change password</button>
+          <button id="signout" class="link">sign out</button>
+        </div>
+      </header>
+
+      <div class="cols">
+        <section class="pane main">
+          <!-- Topics -->
+          <div data-panel="topics">
+            <div class="search">
+              <input id="q" type="search" placeholder="Search topics, example sentences or anything he says" />
+              <p class="hint" id="q-count"></p>
+            </div>
+            <div class="split">
+              <ul id="topic-list" class="list"></ul>
+              <div id="topic-editor" class="editor">
+                <p class="empty">Pick a topic on the left, search above, or click a topic name in the test chat.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Word lists -->
+          <div data-panel="lists" hidden>
+            <div class="search">
+              <input id="lq" type="search" placeholder="Search word lists (GRINNIES, ANNOYANCE...) or a word in them" />
+            </div>
+            <div class="split">
+              <ul id="list-list" class="list"></ul>
+              <div id="list-editor" class="editor">
+                <p class="empty">Word lists are the dictionary the topics use. A topic that says "listens for GRINNIES" fires on any word in the GRINNIES list.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- New topic -->
+          <div data-panel="new" hidden>
+            <div class="editor wide" id="new-editor"></div>
+          </div>
+
+          <!-- Change log -->
+          <div data-panel="log" hidden>
+            <div class="editor wide">
+              <h2>Change log</h2>
+              <p class="hint">Every change, newest first. Undo puts back exactly what was there before. Undo is itself logged, so it can be undone too.</p>
+              <ol id="log" class="log"></ol>
+            </div>
+          </div>
+
+          <!-- Help -->
+          <div data-panel="help" hidden>
+            <div class="editor wide prose">
+              <h2>How this works</h2>
+              <p><b>Topics.</b> MR MIND is 691 topics from the 2001 scripts. Each topic listens for certain sentences and answers with one of its replies. Search finds a topic by its name, by an example sentence, or by anything he says.</p>
+              <p><b>Changing a reply.</b> Open a topic, edit the text, press Save. When a reply has several versions he picks one at random. A new line in the box becomes a line break on the page.</p>
+              <p><b>Teaching him new sentences.</b> Under "Also answer these sentences", add a sentence that should reach the topic. He will answer it with the topic's first reply.</p>
+              <p><b>Word lists</b> are the dictionary. GRINNIES is the list of smileys, for example. Add a word and every topic that uses the list hears it.</p>
+              <p><b>Draft and Publish.</b> Everything you change goes into a draft. The test chat on the right always runs the draft. Visitors at oulipo.xyz/mrmind only see your changes after you press <b>Publish to the live page</b>.</p>
+              <p><b>Nothing is lost.</b> Your 2001 scripts are never changed. Every edit sits on top of them, shows the original next to it, and can be reverted. The change log can undo anything.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Test chat -->
+        <aside class="pane chat">
+          <h2>Test chat <small>(draft)</small></h2>
+          <div id="chat-log" class="chat-log" aria-live="polite"></div>
+          <form id="chat-form" class="chat-form" autocomplete="off">
+            <input id="chat-in" type="text" maxlength="255" placeholder="Talk to MR MIND" />
+            <button type="submit">Enter</button>
+          </form>
+          <p class="hint">
+            <button id="chat-reset" class="link">start over</button>
+            · Each reply shows the topic that said it. Click it to edit.
+          </p>
+          <div class="why">
+            <h3>Why did he say that?</h3>
+            <form id="why-form" autocomplete="off">
+              <input id="why-in" type="text" placeholder="Type a sentence a visitor said" />
+              <button type="submit">Check</button>
+            </form>
+            <div id="why-out"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <dialog id="pw-dialog">
+      <form method="dialog" id="pw-form">
+        <h2>Change password</h2>
+        <label>New password <input type="password" id="pw-new" minlength="8" autocomplete="new-password" required /></label>
+        <p class="error" id="pw-error"></p>
+        <menu><button value="cancel" formnovalidate>Cancel</button> <button value="ok" class="primary">Save</button></menu>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <script type="module" src="/mrmind/admin/admin.js"></script>
+  </body>
+</html>

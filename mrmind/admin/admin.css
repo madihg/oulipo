@@ -101,3 +101,8 @@ dialog menu { display: flex; gap: 8px; justify-content: flex-end; padding: 0; ma
   .split { grid-template-columns: 1fr; }
   .list { max-height: 40vh; }
 }
+
+/* reply versions: text on its own line, buttons under it */
+.card .row { flex-direction: column; align-items: stretch; }
+.card .row > span { display: flex; gap: 6px; justify-content: flex-end; }
+@media (max-width: 1300px) { .split { grid-template-columns: 220px minmax(0, 1fr); } .cols { grid-template-columns: minmax(0, 1fr) 320px; } }

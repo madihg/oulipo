@@ -25,7 +25,8 @@ async function centrePatch(page) {
 test.describe("mother-patina", () => {
   test("the landing is a lock screen with the title; tapping opens screen 1", async ({
     page,
-  }) => {
+    context,
+  }, testInfo) => {
     await page.goto("/");
     await expect(page.locator("#lock")).toBeVisible();
     await expect(page.locator(".phone")).toBeHidden();
@@ -35,9 +36,83 @@ test.describe("mother-patina", () => {
     await expect(page.locator(".lock-notif-sub")).toContainText(
       "Every day my mother sends me a WhatsApp",
     );
+    const popupP = context
+      .waitForEvent("page", { timeout: 2500 })
+      .catch(() => null);
+    await page.locator("#lock-open").click();
+    const popup = await popupP;
+    if (testInfo.project.name === "mobile") {
+      // a phone opens Maman's chat in place
+      expect(popup).toBeNull();
+      await expect(page).toHaveURL(/screen=1/);
+      await expect(page.locator(".phone")).toBeVisible();
+    } else {
+      // desktop opens Maman's chat in its own phone-sized window; the lock
+      // screen stays behind it and says the chat opened in a new window
+      expect(popup).not.toBeNull();
+      await popup.waitForLoadState("domcontentloaded");
+      expect(popup.url()).toContain("screen=1");
+      await expect(popup.locator(".phone")).toBeVisible();
+      await expect(page).not.toHaveURL(/screen=/);
+      await expect(page.locator("#lock")).toBeVisible();
+      await expect(page.locator(".lock-hint")).toHaveText(
+        "opened in a new window. click to open it again",
+      );
+    }
+  });
+
+  test("the lock screen falls back to playing in place when the popup is blocked", async ({
+    page,
+  }) => {
+    // a popup blocker makes window.open return null
+    await page.addInitScript(() => {
+      window.open = () => null;
+    });
+    await page.goto("/");
     await page.locator("#lock-open").click();
     await expect(page).toHaveURL(/screen=1/);
     await expect(page.locator(".phone")).toBeVisible();
+  });
+
+  test("every window has its own title: the piece on the lock screen, the contact in each chat", async ({
+    page,
+  }) => {
+    const expected = {
+      en: {
+        lock: "Mother Patina",
+        1: "Maman · Mother Patina",
+        2: "Tantina Auntie · Mother Patina",
+        3: "Oukhti Sis · Mother Patina",
+        4: "Khalo joj · Mother Patina",
+        5: "mum · Mother Patina",
+      },
+      ar: {
+        lock: "Mother Patina",
+        1: "ماما · Mother Patina",
+        2: "طنطينا · Mother Patina",
+        3: "أختي · Mother Patina",
+        4: "خالو جوج · Mother Patina",
+        5: "إمي · Mother Patina",
+      },
+    };
+    for (const [lang, titles] of Object.entries(expected)) {
+      const q = lang === "ar" ? "&lang=ar" : "";
+      await page.goto("/?fast=1" + q);
+      await expect(page).toHaveTitle(titles.lock);
+      const seen = new Set([titles.lock]);
+      for (let n = 1; n <= 5; n++) {
+        await page.goto(`/?screen=${n}&fast=1` + q);
+        await page.waitForFunction(() => window.__mp && window.__mp.done, {
+          timeout: 10000,
+        });
+        await expect(page).toHaveTitle(titles[n]);
+        seen.add(await page.title());
+      }
+      // six different titles, and none is the bare "mother" / "إمي"
+      expect(seen.size).toBe(6);
+      expect(seen.has("mother")).toBe(false);
+      expect(seen.has("إمي")).toBe(false);
+    }
   });
 
   test("a <base> is set so relative assets resolve (with or without a trailing slash)", async ({
@@ -383,15 +458,23 @@ test.describe("mother-patina", () => {
 
   test("?lang=ar: the page flips right-to-left and the lock screen speaks Arabic; the link carries through", async ({
     page,
-  }) => {
+    context,
+  }, testInfo) => {
     await page.goto("/?lang=ar");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
     await expect(page.locator(".lock-notif-title")).toContainText("العدرا");
     await expect(page.locator(".lock-hint")).toHaveText("اضغط لتفتح");
+    const popupP = context
+      .waitForEvent("page", { timeout: 2500 })
+      .catch(() => null);
     await page.locator("#lock-open").click();
-    await expect(page).toHaveURL(/screen=1/);
-    await expect(page).toHaveURL(/lang=ar/);
+    const popup = await popupP;
+    // desktop opens the first chat in a popup, a phone in place
+    const opened = testInfo.project.name === "mobile" ? page : popup;
+    expect(opened).not.toBeNull();
+    await expect(opened).toHaveURL(/screen=1/);
+    await expect(opened).toHaveURL(/lang=ar/);
   });
 
   test("?lang=ar: Arabic chrome and contact names, the prayer line leading, the English lines keeping their direction", async ({

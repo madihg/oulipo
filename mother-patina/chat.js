@@ -15,6 +15,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 const MAX_SCREEN = 5;
+// typing dots show only before the relative's lines. The reader's own lines
+// arrive after a short silence, with no dots, on purpose: they are written from
+// the reader's side and land bluntly. Set to true to try dots on them too.
+const OUTGOING_TYPING = false;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const coarse = matchMedia("(pointer: coarse)").matches;
 
@@ -50,6 +54,11 @@ const els = {
 // each screen imitates a different messenger; the look is themed in CSS off
 // <html data-app="...">, the header status + input placeholder set here.
 const APPS = new Set(["whatsapp", "imessage", "telegram"]);
+// the browser title of every window: the lock screen shows the piece's name, a
+// chat shows "<contact> · <piece>", so each tab and popup title bar names who the
+// chat is with. To show the piece's name alone on every screen, change this ONE
+// line to:  const TITLE_FORMAT = (contact, piece) => piece;
+const TITLE_FORMAT = (contact, piece) => contact + " · " + piece;
 // every string the messenger chrome says, in both versions. The chats themselves
 // come from data/screens.json.
 const STRINGS = {
@@ -80,8 +89,12 @@ const STRINGS = {
     lockSub: "Every day my mother sends me a WhatsApp",
     lockNow: "now",
     lockHint: "tap to open",
+    // on desktop the first chat opens in its own phone-sized window; the lock
+    // screen stays behind it and says so
+    lockOpened: "opened in a new window. click to open it again",
     lockOpen: "Open Maman's message",
-    title: "mother",
+    pieceTitle: "Mother Patina",
+    titleFormat: TITLE_FORMAT,
   },
   ar: {
     idle: { whatsapp: "متصل الآن", imessage: "", telegram: "آخر ظهور مؤخرًا" },
@@ -110,8 +123,14 @@ const STRINGS = {
     lockSub: "كل يوم إمي بتبعتلي واتساب",
     lockNow: "الآن",
     lockHint: "اضغط لتفتح",
+    // TODO(Halim): the Arabic for "opened in a new window. click to open it
+    // again". Until then the lock screen keeps its "tap to open" line.
+    lockOpened: "اضغط لتفتح",
     lockOpen: "افتح رسالة ماما",
-    title: "إمي",
+    // TODO(Halim): choose the Arabic title of the piece. No Arabic title exists
+    // in the repo yet, so the Arabic-forward version keeps the English one.
+    pieceTitle: "Mother Patina",
+    titleFormat: TITLE_FORMAT,
   },
 };
 const T = STRINGS[lang];
@@ -179,10 +198,11 @@ async function boot() {
 function applyLang() {
   const root = document.documentElement;
   root.dataset.lang = lang;
+  // the piece's name until a chat sets "<contact> · <piece>" in setContact()
+  document.title = T.pieceTitle;
   if (lang !== "ar") return;
   root.lang = "ar";
   root.dir = "rtl";
-  document.title = T.title;
   const put = (sel, text) => {
     const el = document.querySelector(sel);
     if (el) el.textContent = text;
@@ -218,6 +238,8 @@ function setContact(s) {
   document.documentElement.dataset.app = app;
   IDLE_STATUS = IDLE[app];
   if (els.name) els.name.textContent = contactName(s);
+  // the tab and the popup title bar name who this chat is with
+  document.title = T.titleFormat(contactName(s), T.pieceTitle);
   if (els.status) els.status.textContent = IDLE_STATUS;
   if (els.foot) els.foot.textContent = PLACEHOLDER[app];
   if (els.avatar && s.avatar)
@@ -265,8 +287,16 @@ function setupLock() {
       { weekday: "long", month: "long", day: "numeric" },
     );
   }
+  // on a phone the first chat opens in place; on desktop, in its own
+  // phone-sized window like every forward after it (called inside the click, so
+  // the browser counts it as the reader's gesture). If the popup is blocked,
+  // openScreen() plays the chat in this page, as before.
   const open = () => {
-    location.href = location.pathname + "?screen=1" + langQuery;
+    const win = openScreen(1);
+    if (win) {
+      const hint = document.querySelector(".lock-hint");
+      if (hint) hint.textContent = T.lockOpened;
+    }
   };
   const btn = document.getElementById("lock-open");
   if (btn) btn.addEventListener("click", (e) => (e.stopPropagation(), open()));
@@ -309,6 +339,10 @@ async function playScreen(screen) {
             await wait(typingDelay(m));
             hideTyping();
             setStatus(IDLE_STATUS);
+          } else if (OUTGOING_TYPING) {
+            showTyping("out");
+            await wait(typingDelay(m));
+            hideTyping();
           } else {
             await wait(fast ? 8 : Math.min(900, 260 + words(m) * 38));
           }
@@ -527,11 +561,13 @@ function lineCount(node) {
 
 // ── typing indicator ────────────────────────────────────────────────────────
 
-function showTyping() {
+function showTyping(side) {
   hideTyping();
   window.__mp.typing += 1;
   const t = document.createElement("div");
   t.className = "typing";
+  // the reader's own dots (only with OUTGOING_TYPING) sit on the sent side
+  if (side === "out") t.style.alignSelf = "flex-end";
   t.id = "typing";
   t.setAttribute("aria-hidden", "true");
   t.innerHTML = "<i></i><i></i><i></i>";
@@ -665,16 +701,23 @@ function saveThePrayer() {
 
 function forwardNext() {
   if (screenNum >= MAX_SCREEN) return;
-  const next = screenNum + 1;
-  let search = `?screen=${next}` + langQuery;
+  els.notif.hidden = true;
+  openScreen(screenNum + 1);
+}
+
+// Open screen n the way a forward arrives: in place on a phone, a new tab when
+// the browser fills the screen, otherwise a phone-sized popup window named
+// mother-<n>. If the popup is blocked (or closed at once), screen n plays in this
+// page instead. Returns the opened window, or null when it navigated in place.
+function openScreen(n) {
+  let search = `?screen=${n}` + langQuery;
   if (fast) search += "&fast=1";
   const relative = location.pathname + search;
   const absolute = location.origin + relative;
-  els.notif.hidden = true;
 
   if (isPhone()) {
     location.href = relative;
-    return;
+    return null;
   }
 
   let win = null;
@@ -688,7 +731,7 @@ function forwardNext() {
       const top = (window.screenY ?? window.screenTop ?? 0) + 52;
       win = window.open(
         absolute,
-        `mother-${next}`,
+        `mother-${n}`,
         `popup=yes,width=${w},height=${h},left=${left},top=${top}`,
       );
     }
@@ -698,7 +741,7 @@ function forwardNext() {
   if (!win) {
     console.warn("mother-patina: popup blocked, navigating in place");
     location.href = relative;
-    return;
+    return null;
   }
   try {
     win.focus();
@@ -712,6 +755,7 @@ function forwardNext() {
       /* the opened window is fine; leave it */
     }
   }, 600);
+  return win;
 }
 
 function isPhone() {

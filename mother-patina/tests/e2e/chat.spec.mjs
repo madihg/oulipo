@@ -87,12 +87,12 @@ test.describe("mother-patina", () => {
         5: "mum · Mother Patina",
       },
       ar: {
-        lock: "Mother Patina",
-        1: "ماما · Mother Patina",
-        2: "طنطينا · Mother Patina",
-        3: "أختي · Mother Patina",
-        4: "خالو جوج · Mother Patina",
-        5: "إمي · Mother Patina",
+        lock: "زنجار الأم",
+        1: "ماما · زنجار الأم",
+        2: "طنطينا · زنجار الأم",
+        3: "أختي · زنجار الأم",
+        4: "خالو جوج · زنجار الأم",
+        5: "إمي · زنجار الأم",
       },
     };
     for (const [lang, titles] of Object.entries(expected)) {

@@ -123,13 +123,11 @@ const STRINGS = {
     lockSub: "كل يوم إمي بتبعتلي واتساب",
     lockNow: "الآن",
     lockHint: "اضغط لتفتح",
-    // TODO(Halim): the Arabic for "opened in a new window. click to open it
-    // again". Until then the lock screen keeps its "tap to open" line.
-    lockOpened: "اضغط لتفتح",
+    // "opened in a new window. click to open it again", in the family's Lebanese
+    lockOpened: "انفتحت بشبّاك جديد. اضغط لتفتحها مرّة تانية",
     lockOpen: "افتح رسالة ماما",
-    // TODO(Halim): choose the Arabic title of the piece. No Arabic title exists
-    // in the repo yet, so the Arabic-forward version keeps the English one.
-    pieceTitle: "Mother Patina",
+    // the Arabic title: zinjar is the green patina on old bronze and copper
+    pieceTitle: "زنجار الأم",
     titleFormat: TITLE_FORMAT,
   },
 };

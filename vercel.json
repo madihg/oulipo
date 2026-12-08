@@ -2,18 +2,153 @@
   "redirects": [
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "(www\\.)?oulipo\\.xyz" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "(www\\.)?oulipo\\.xyz"
+        }
+      ],
       "destination": "https://www.halimmadi.com/net-art/",
       "permanent": true
     },
     {
       "source": "/home",
-      "has": [{ "type": "host", "value": "(www\\.)?oulipo\\.xyz" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "(www\\.)?oulipo\\.xyz"
+        }
+      ],
       "destination": "https://www.halimmadi.com/net-art/",
       "permanent": true
     },
     {
-      "source": "/computer-theater/:path*",
+      "source": "/home/",
+      "has": [
+        {
+          "type": "host",
+          "value": "(www\\.)?oulipo\\.xyz"
+        }
+      ],
+      "destination": "https://www.halimmadi.com/net-art/",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "(www\\.)?oulipo\\.xyz"
+        }
+      ],
+      "destination": "https://www.halimmadi.com/net-art/",
+      "permanent": true
+    },
+    {
+      "source": "/index",
+      "has": [
+        {
+          "type": "host",
+          "value": "(www\\.)?oulipo\\.xyz"
+        }
+      ],
+      "destination": "https://www.halimmadi.com/net-art/",
+      "permanent": true
+    },
+    {
+      "source": "/net-art",
+      "has": [
+        {
+          "type": "host",
+          "value": "(www\\.)?oulipo\\.xyz"
+        }
+      ],
+      "destination": "https://www.halimmadi.com/net-art/",
+      "permanent": true
+    },
+    {
+      "source": "/net-art/",
+      "has": [
+        {
+          "type": "host",
+          "value": "(www\\.)?oulipo\\.xyz"
+        }
+      ],
+      "destination": "https://www.halimmadi.com/net-art/",
+      "permanent": true
+    },
+    {
+      "source": "/borderline",
+      "destination": "/borderline/borderline-deny.html",
+      "permanent": true
+    },
+    {
+      "source": "/borderline/",
+      "destination": "/borderline/borderline-deny.html",
+      "permanent": true
+    },
+    {
+      "source": "/borderline/index.html",
+      "destination": "/borderline/borderline-deny.html",
+      "permanent": true
+    },
+    {
+      "source": "/case-against-the-son",
+      "destination": "/case-against-the-son/impossible.html",
+      "permanent": true
+    },
+    {
+      "source": "/case-against-the-son/",
+      "destination": "/case-against-the-son/impossible.html",
+      "permanent": true
+    },
+    {
+      "source": "/case-against-the-son/index.html",
+      "destination": "/case-against-the-son/impossible.html",
+      "permanent": true
+    },
+    {
+      "source": "/somatic-poetry-sandbox",
+      "destination": "https://www.halimmadi.com/net-art/",
+      "permanent": true
+    },
+    {
+      "source": "/somatic-poetry-sandbox/",
+      "destination": "https://www.halimmadi.com/net-art/",
+      "permanent": true
+    },
+    {
+      "source": "/somatic-poetry-sandbox/index.html",
+      "destination": "https://www.halimmadi.com/net-art/",
+      "permanent": true
+    },
+    {
+      "source": "/borderline-:name(deny|erase|reach|wait).html",
+      "destination": "/borderline/borderline-:name.html",
+      "permanent": true
+    },
+    {
+      "source": "/:dir(borderline|case-against-the-son|somatic-poetry-sandbox)/:slug([A-Za-z-]+)",
+      "destination": "/:dir/:slug.html",
+      "permanent": true
+    },
+    {
+      "source": "/ramz",
+      "destination": "/ramz.html",
+      "permanent": true
+    },
+    {
+      "source": "/becoming-crossings/",
+      "destination": "/becoming-crossings",
+      "permanent": true
+    },
+    {
+      "source": "/make-baby/",
+      "destination": "/make-baby",
+      "permanent": true
+    },
+    {
+      "source": "/computer-theater/:path(.*)",
       "destination": "https://www.halimmadi.com/computer-theater",
       "permanent": true
     },
@@ -23,8 +158,8 @@
       "permanent": true
     },
     {
-      "source": "/singulars/:path*",
-      "destination": "https://singulars.oulipo.xyz/:path*",
+      "source": "/singulars/:path(.*)",
+      "destination": "https://singulars.oulipo.xyz/:path",
       "permanent": true
     },
     {
@@ -33,8 +168,8 @@
       "permanent": true
     },
     {
-      "source": "/becoming-borders/:path*",
-      "destination": "/becoming-crossings/:path*",
+      "source": "/becoming-borders/:path(.*)",
+      "destination": "/becoming-crossings/:path",
       "permanent": true
     },
     {
@@ -43,8 +178,8 @@
       "permanent": true
     },
     {
-      "source": "/home/:path*",
-      "destination": "/:path*",
+      "source": "/home/:path(.*)",
+      "destination": "/:path",
       "permanent": true
     },
     {
@@ -53,7 +188,7 @@
       "permanent": true
     },
     {
-      "source": "/works/computer-theater/:path*",
+      "source": "/works/computer-theater/:path(.*)",
       "destination": "https://www.halimmadi.com/computer-theater",
       "permanent": true
     },
@@ -63,8 +198,8 @@
       "permanent": true
     },
     {
-      "source": "/about/:path*",
-      "destination": "https://www.halimmadi.com/about/:path*",
+      "source": "/about/:path(.*)",
+      "destination": "https://www.halimmadi.com/about/:path",
       "permanent": true
     },
     {
@@ -73,8 +208,8 @@
       "permanent": true
     },
     {
-      "source": "/cv/:path*",
-      "destination": "https://www.halimmadi.com/cv/:path*",
+      "source": "/cv/:path(.*)",
+      "destination": "https://www.halimmadi.com/cv/:path",
       "permanent": true
     },
     {
@@ -83,8 +218,8 @@
       "permanent": true
     },
     {
-      "source": "/connect/:path*",
-      "destination": "https://www.halimmadi.com/connect/:path*",
+      "source": "/connect/:path(.*)",
+      "destination": "https://www.halimmadi.com/connect/:path",
       "permanent": true
     },
     {
@@ -93,8 +228,8 @@
       "permanent": true
     },
     {
-      "source": "/writing/:path*",
-      "destination": "https://www.halimmadi.com/writing/:path*",
+      "source": "/writing/:path(.*)",
+      "destination": "https://www.halimmadi.com/writing/:path",
       "permanent": true
     },
     {
@@ -103,8 +238,8 @@
       "permanent": true
     },
     {
-      "source": "/books/:path*",
-      "destination": "https://www.halimmadi.com/books/:path*",
+      "source": "/books/:path(.*)",
+      "destination": "https://www.halimmadi.com/books/:path",
       "permanent": true
     },
     {
@@ -113,8 +248,8 @@
       "permanent": true
     },
     {
-      "source": "/engagements/:path*",
-      "destination": "https://www.halimmadi.com/engagements/:path*",
+      "source": "/engagements/:path(.*)",
+      "destination": "https://www.halimmadi.com/engagements/:path",
       "permanent": true
     },
     {
@@ -123,8 +258,8 @@
       "permanent": true
     },
     {
-      "source": "/works/:path*",
-      "destination": "https://www.halimmadi.com/works/:path*",
+      "source": "/works/:path(.*)",
+      "destination": "https://www.halimmadi.com/works/:path",
       "permanent": true
     },
     {
@@ -133,7 +268,7 @@
       "permanent": true
     },
     {
-      "source": "/keynotes/:path*",
+      "source": "/keynotes/:path(.*)",
       "destination": "https://www.halimmadi.com/engagements",
       "permanent": true
     },
@@ -143,7 +278,7 @@
       "permanent": true
     },
     {
-      "source": "/workshops/:path*",
+      "source": "/workshops/:path(.*)",
       "destination": "https://www.halimmadi.com/engagements",
       "permanent": true
     },
@@ -153,7 +288,7 @@
       "permanent": true
     },
     {
-      "source": "/speaking/:path*",
+      "source": "/speaking/:path(.*)",
       "destination": "https://www.halimmadi.com/engagements",
       "permanent": true
     },
@@ -163,7 +298,7 @@
       "permanent": true
     },
     {
-      "source": "/collaborating/:path*",
+      "source": "/collaborating/:path(.*)",
       "destination": "https://www.halimmadi.com/engagements",
       "permanent": true
     },
@@ -173,7 +308,7 @@
       "permanent": true
     },
     {
-      "source": "/teaching/:path*",
+      "source": "/teaching/:path(.*)",
       "destination": "https://www.halimmadi.com/engagements",
       "permanent": true
     }
@@ -207,11 +342,21 @@
   "headers": [
     {
       "source": "/longing(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/i-live-here(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ]
 }

@@ -133,6 +133,26 @@
       "permanent": true
     },
     {
+      "source": "/:slug(Blushing|Typewriter|akbar|allsortsofthings|bend|brainstorm|choose|defeatme|dontbe|erasure|hittheroad|hover|joycut|phenomenal|theyfleefromme|trail|we-called-us-poetry).html",
+      "destination": "/somatic-poetry-sandbox/:slug.html",
+      "permanent": true
+    },
+    {
+      "source": "/:slug(childfree|impossible|judgement-day|sorry|tally|window-image).html",
+      "destination": "/case-against-the-son/:slug.html",
+      "permanent": true
+    },
+    {
+      "source": "/deserve-it-2-deny.html",
+      "destination": "/borderline/borderline-deny.html",
+      "permanent": true
+    },
+    {
+      "source": "/:dir(Prophet-Talk|prophet-talk)/:path(.*)",
+      "destination": "https://www.halimmadi.com/net-art/",
+      "permanent": true
+    },
+    {
       "source": "/ramz",
       "destination": "/ramz.html",
       "permanent": true

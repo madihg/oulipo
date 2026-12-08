@@ -1,6 +1,18 @@
 {
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "(www\\.)?oulipo\\.xyz" }],
+      "destination": "https://www.halimmadi.com/net-art/",
+      "permanent": true
+    },
+    {
+      "source": "/home",
+      "has": [{ "type": "host", "value": "(www\\.)?oulipo\\.xyz" }],
+      "destination": "https://www.halimmadi.com/net-art/",
+      "permanent": true
+    },
+    {
       "source": "/computer-theater/:path*",
       "destination": "https://www.halimmadi.com/computer-theater",
       "permanent": true

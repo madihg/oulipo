@@ -106,3 +106,7 @@ dialog menu { display: flex; gap: 8px; justify-content: flex-end; padding: 0; ma
 .card .row { flex-direction: column; align-items: stretch; }
 .card .row > span { display: flex; gap: 6px; justify-content: flex-end; }
 @media (max-width: 1300px) { .split { grid-template-columns: 220px minmax(0, 1fr); } .cols { grid-template-columns: minmax(0, 1fr) 320px; } }
+
+/* Saved lists and transcripts (read only) */
+pre.file { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.55 ui-monospace, Menlo, Consolas, monospace; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px; max-height: calc(100vh - 300px); overflow: auto; margin: 10px 0 0; }
+.list button.none { color: var(--muted); }

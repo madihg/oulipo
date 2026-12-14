@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>MR MIND — The Blurring Test</title>
+    <title>MR MIND: The Blurring Test</title>
     <meta
       name="description"
       content="Peggy Weil's chatbot MR MIND, online 1998 to 2014, running again from its original NeuroScript source. A reprise, not a modern chatbot."
     />
     <link rel="icon" href="/mrmind/assets/Logo.jpg" />
-    <meta property="og:title" content="MR MIND — The Blurring Test" />
+    <meta property="og:title" content="MR MIND: The Blurring Test" />
     <meta
       property="og:description"
       content="Turning the Turing Test upside down. Peggy Weil's 1998 chatbot, running again from its original source."
@@ -31,6 +31,7 @@
       }
       html {
         background: #000;
+        scroll-behavior: smooth;
       }
       body {
         margin: 0;
@@ -52,14 +53,10 @@
       }
       a:focus-visible,
       button:focus-visible,
-      input:focus-visible {
+      input:focus-visible,
+      summary:focus-visible {
         outline: 2px solid var(--mint);
         outline-offset: 2px;
-      }
-      .wrap {
-        max-width: 760px;
-        margin: 0 auto;
-        padding: 0 22px;
       }
       .skip {
         position: absolute;
@@ -69,18 +66,66 @@
         left: 12px;
         top: 12px;
         position: fixed;
-        z-index: 20;
+        z-index: 40;
         background: #000;
         padding: 8px 12px;
         border: 1px solid var(--mint);
       }
+      .wrap {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 22px 20px 70px;
+      }
 
-      /* ---------- masthead ---------- */
+      /* ---- opening video ------------------------------------------------ */
+      #opening {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        background: #000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.9s ease;
+      }
+      #opening.gone {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #opening[hidden] {
+        display: none;
+      }
+      #opening video {
+        width: min(710px, 100vw);
+        max-height: 82vh;
+        display: block;
+      }
+      #opening button {
+        margin-top: 14px;
+        border: 0;
+        color: var(--grey);
+        font-weight: normal;
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 10px 16px;
+      }
+      #opening button:hover:not(:disabled) {
+        background: #000;
+        color: var(--mint);
+      }
+
+      /* ---- title -------------------------------------------------------- */
       header {
-        padding: 54px 0 30px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 6px 30px;
       }
       h1 {
-        font-size: 30px;
+        font-size: 34px;
         line-height: 1.1;
         font-weight: bold;
         color: var(--mint);
@@ -92,188 +137,167 @@
         color: var(--cyan);
         margin: 0;
       }
+      nav {
+        display: flex;
+        gap: 34px;
+        font-size: 13px;
+        letter-spacing: 0.06em;
+        padding-bottom: 2px;
+      }
+      nav a {
+        border-bottom: 0;
+      }
       .dates {
         font-size: 12px;
         color: var(--grey);
         margin: 10px 0 0;
+        flex-basis: 100%;
       }
 
-      /* ---------- framing ---------- */
-      .frame {
-        border-top: 1px solid var(--rule);
-        border-bottom: 1px solid var(--rule);
-        padding: 26px 0 28px;
-        margin: 8px 0 0;
-      }
-      .years {
-        display: flex;
-        gap: 34px;
-        flex-wrap: wrap;
-        margin: 0 0 16px;
-      }
-      .years div {
-        font-size: 14px;
-      }
-      .years b {
-        color: var(--cyan);
-        font-weight: bold;
-      }
-      .years span {
-        color: var(--mint);
-      }
-      .frame p {
-        margin: 0 0 12px;
-        max-width: 62ch;
-      }
-      .frame p:last-child {
-        margin-bottom: 0;
-      }
-      .attrib {
-        font-size: 12px;
-        color: var(--grey);
-        margin-top: 16px !important;
-      }
-
-      /* ---------- the reprise note ---------- */
-      .note {
-        padding: 26px 0 30px;
-        border-bottom: 1px solid var(--rule);
-      }
-      .note h2,
-      .colophon h2 {
-        font-size: 12px;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: var(--red);
-        margin: 0 0 12px;
-        font-weight: bold;
-      }
-      .note p {
-        margin: 0 0 12px;
-        max-width: 62ch;
-      }
-      .note p:last-child {
-        margin-bottom: 0;
-      }
-
-      /* ---------- the bot ---------- */
-      .bot {
-        padding: 34px 0 10px;
-      }
-      .minds {
-        display: grid;
-        grid-template-columns: 280px 310px;
-        gap: 10px;
-        justify-content: center;
-        margin: 0 0 6px;
-      }
-      .mind {
+      /* ---- the talking page --------------------------------------------- */
+      .stage {
         position: relative;
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: 280fr 310fr;
+        grid-template-rows: auto 1fr;
+        column-gap: 5%;
+        margin: 26px auto 0;
+        max-width: 860px;
       }
-      .mind .label {
-        margin-top: auto;
+      .head {
+        margin: 0;
+        position: relative;
       }
-      .mind img {
+      .head.you {
+        grid-row: 1 / span 2;
+      }
+      .head.mm {
+        margin-top: 9%;
+      }
+      .pic {
+        position: relative;
+      }
+      .pic img {
         display: block;
         width: 100%;
         height: auto;
-        image-rendering: auto;
+      }
+      /* The brain pictures: frames of the original animated GIFs, laid over
+         the corner of each head they were cut from, cross-fading slowly. */
+      .lens {
+        position: absolute;
+        top: 0;
+        overflow: hidden;
+      }
+      .you .lens {
+        left: 0;
+        width: 46.4286%; /* 130 / 280 */
+        height: 36.6667%; /* 110 / 300 */
+      }
+      .mm .lens {
+        left: 51.6129%; /* 160 / 310 */
+        width: 48.3871%; /* 150 / 310 */
+        height: 52.381%; /* 110 / 210 */
+      }
+      .lens i {
+        position: absolute;
+        inset: 0;
+        background-repeat: no-repeat;
+        background-size: var(--n) 100%;
+        opacity: 0;
+        transition: opacity 2.4s ease-in-out;
+      }
+      .lens i.on {
+        opacity: 1;
+      }
+      .you .lens i {
+        background-image: url(/mrmind/assets/MA1-frames.png);
+        --n: 1300%;
+      }
+      .mm .lens i {
+        background-image: url(/mrmind/assets/MB2-frames.png);
+        --n: 1500%;
       }
       .label {
-        font-size: 14px;
+        font-size: 15px;
         font-weight: bold;
-        margin-top: 6px;
+        margin: 0;
+        position: absolute;
       }
       .label.you {
         color: var(--mint);
+        top: 9%;
+        right: 6%;
       }
       .label.mm {
         color: var(--cyan);
+        position: static;
         text-align: right;
+        padding-right: 6%;
+        margin-top: 4px;
       }
 
-      #transcript {
-        margin: 22px auto 0;
-        max-width: 620px;
-        border-top: 1px solid var(--rule);
-        padding-top: 18px;
-        min-height: 96px;
-      }
-      #transcript.ephemeral .turn.past {
-        display: none;
-      }
-      .keep {
-        font-size: 0.85em;
-        margin-left: 12px;
-      }
-      .turn {
-        margin: 0 0 14px;
-      }
-      .turn:last-child {
-        margin-bottom: 0;
-      }
-      .said {
-        color: var(--mint);
-        font-size: 13px;
-        margin: 0 0 3px;
-        /* A visitor can type a URL or a 40-character run with no spaces in it.
-           Without this the line cannot break, so it widens the page and the
-           whole document scrolls sideways on a phone. */
-        overflow-wrap: anywhere;
-      }
-      .said b {
-        color: var(--grey);
-        font-weight: normal;
-        letter-spacing: 0.1em;
-        font-size: 11px;
-        text-transform: uppercase;
-        display: block;
+      /* MR MIND's words: only the reply in front of you, in a bounded box. */
+      #reply {
+        grid-column: 2;
+        margin-top: 4px;
+        position: relative;
+        height: 8.6em;
+        overflow-y: auto;
+        padding: 0 6px 0 0;
+        scrollbar-width: thin;
+        scrollbar-color: var(--rule) transparent;
       }
       .mindtext {
         color: var(--bot);
         font-weight: bold;
         font-size: 15px;
+        line-height: 1.45;
         margin: 0;
-        /* pre-wrap keeps the hard line breaks Peggy typed into her Say
-           strings. overflow-wrap then breaks anything the visitor supplied
-           that is too long for the column, such as a name pasted as a URL. */
         white-space: pre-wrap;
         overflow-wrap: anywhere;
+        text-shadow: 0 0 6px #000, 0 0 2px #000;
       }
       .mindtext + .mindtext {
         margin-top: 6px;
       }
+      .status {
+        color: var(--grey);
+        font-size: 12px;
+        margin: 0;
+      }
 
-      form.ask {
-        margin: 24px auto 0;
-        max-width: 620px;
-        display: flex;
-        gap: 10px;
-        align-items: flex-end;
-        flex-wrap: wrap;
+      /* "Enter Your Reply" sits over the lower half of your head. */
+      .ask {
+        position: absolute;
+        left: 4%;
+        top: 63%;
+        width: 37%;
+        margin: 0;
       }
-      .askfield {
-        flex: 1 1 300px;
-      }
-      label.reply {
+      .reply {
         display: block;
-        font-size: 13px;
+        font-family: georgia, "times new roman", serif;
         font-style: italic;
         font-weight: bold;
+        font-size: 14px;
+        letter-spacing: 0.04em;
         color: var(--mint);
         margin: 0 0 6px;
+        text-shadow: 0 0 6px #000;
       }
       input[type="text"] {
         width: 100%;
-        background: #000;
-        color: var(--bot);
-        border: 1px solid var(--cyan);
-        font-family: var(--stack);
-        font-size: 15px;
-        padding: 9px 10px;
+        background: #fff;
+        color: #000;
+        border: 2px inset #888;
+        font-family: arial, helvetica, sans-serif;
+        font-size: 16px;
+        padding: 5px 6px;
         border-radius: 0;
+      }
+      input[type="text"]:disabled {
+        background: #bbb;
       }
       button {
         background: #000;
@@ -291,48 +315,108 @@
         background: var(--cyan);
       }
       button:disabled {
-        opacity: 0.4;
+        opacity: 0.5;
         cursor: default;
       }
-      .status {
-        max-width: 620px;
-        margin: 12px auto 0;
-        font-size: 12px;
-        color: var(--grey);
-        min-height: 1.4em;
-      }
-      .restart {
-        background: none;
-        border: none;
-        color: var(--grey);
-        font-size: 12px;
-        padding: 0;
-        text-decoration: underline;
+      #enter {
+        float: right;
+        margin-top: 8px;
+        background: #c8c8c8;
+        color: #222;
+        border: 2px outset #eee;
+        font-family: arial, helvetica, sans-serif;
         font-weight: normal;
+        font-size: 15px;
+        padding: 3px 12px;
       }
-      .restart:hover {
-        background: none;
-        color: var(--mint);
+      #enter:hover:not(:disabled) {
+        background: #e4e4e4;
+        color: #000;
       }
 
-      /* ---------- disclaimer + colophon ---------- */
-      .disclaimer {
-        margin: 34px auto 0;
+      .under {
         max-width: 620px;
+        margin: 26px auto 0;
         font-size: 12px;
         color: var(--grey);
-        border: 1px solid var(--rule);
-        padding: 14px 16px;
+        line-height: 1.6;
       }
-      .colophon {
-        padding: 34px 0 70px;
+      .under b {
+        color: var(--ink);
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 22px;
+        margin: 14px 0 0;
+      }
+      .controls label {
+        cursor: pointer;
+        color: var(--ink);
+      }
+      .controls input {
+        accent-color: var(--cyan);
+        vertical-align: -2px;
+      }
+      .restart {
+        font-size: 12px;
+        font-weight: normal;
+        padding: 4px 10px;
+        border-color: var(--rule);
+        color: var(--grey);
+      }
+
+      /* ---- intro, about, credits ---------------------------------------- */
+      section.more {
         border-top: 1px solid var(--rule);
-        margin-top: 46px;
-        font-size: 13px;
+        margin-top: 64px;
+        padding-top: 26px;
+        scroll-margin-top: 10px;
       }
-      .colophon p {
-        max-width: 62ch;
+      h2 {
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--grey);
+        font-weight: normal;
+        margin: 0 0 22px;
+      }
+      h3 {
+        font-size: 17px;
+        font-weight: normal;
+        color: var(--cyan);
+        margin: 0 0 12px;
+      }
+      h4 {
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--mint);
+        font-weight: normal;
+        margin: 38px 0 12px;
+      }
+      .tests {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 26px 44px;
+      }
+      .tests .wide {
+        grid-column: 1 / -1;
+      }
+      .tests p,
+      .prose p {
         margin: 0 0 14px;
+        color: var(--mint);
+        opacity: 0.86;
+      }
+      .prose p {
+        color: var(--ink);
+        opacity: 1;
+        max-width: 66ch;
+      }
+      .tests p:last-child {
+        margin-bottom: 0;
       }
       .credits {
         font-size: 12px;
@@ -360,7 +444,7 @@
       details ul {
         font-size: 12px;
         color: var(--grey);
-        max-width: 62ch;
+        max-width: 66ch;
       }
       details ul {
         padding-left: 18px;
@@ -368,19 +452,59 @@
       details li {
         margin: 0 0 6px;
       }
+      /* Open the page with ?marks to see what is waiting on Peggy. */
+      .marks .pw {
+        outline: 1px dashed var(--red);
+        outline-offset: 6px;
+        position: relative;
+      }
+      .marks .pw::before {
+        content: attr(data-pw);
+        display: block;
+        color: var(--red);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
 
-      @media (max-width: 660px) {
-        .minds {
-          grid-template-columns: 1fr;
-          gap: 4px;
-          max-width: 310px;
-          margin-inline: auto;
-        }
-        .label.mm {
-          text-align: left;
+      @media (max-width: 640px) {
+        .wrap {
+          padding: 16px 14px 60px;
         }
         h1 {
-          font-size: 25px;
+          font-size: 26px;
+        }
+        nav {
+          gap: 24px;
+        }
+        .stage {
+          column-gap: 3%;
+          margin-top: 16px;
+          grid-template-rows: auto auto auto;
+        }
+        .head.you {
+          grid-row: 1;
+        }
+        .head.mm {
+          margin-top: 14%;
+        }
+        .label {
+          font-size: 12px;
+        }
+        #reply {
+          grid-column: 1 / -1;
+          margin-top: 14px;
+          height: 7.6em;
+        }
+        .ask {
+          position: static;
+          grid-column: 1 / -1;
+          width: auto;
+          margin-top: 10px;
+        }
+        .tests {
+          grid-template-columns: 1fr;
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -388,171 +512,237 @@
           animation: none !important;
           transition: none !important;
         }
+        html {
+          scroll-behavior: auto;
+        }
       }
     </style>
   </head>
   <body>
-    <a class="skip" href="#talk">skip to the conversation</a>
+    <a class="skip" href="#said">skip to the conversation</a>
+
+    <!-- Peggy Weil's opening animation. It plays once, then gives way to the
+         talking page. Any key, a click, or "skip" ends it early. -->
+    <div id="opening" hidden>
+      <video
+        id="film"
+        src="/mrmind/assets/opening.mp4"
+        poster="/mrmind/assets/opening-poster.jpg"
+        width="710"
+        height="590"
+        muted
+        playsinline
+        preload="auto"
+        aria-label="Opening animation: two heads, your mind and mr mind, and the question: can you convince your computer you are human?"
+      ></video>
+      <button type="button" id="skipfilm">skip</button>
+    </div>
 
     <div class="wrap">
       <header>
-        <h1>the blurring test</h1>
-        <p class="sub">MR MIND, a chatbot by Peggy Weil</p>
+        <div>
+          <h1>the blurring test</h1>
+          <p class="sub">MR MIND, a chatbot by Peggy Weil</p>
+        </div>
+        <nav aria-label="On this page">
+          <a href="#intro">INTRO</a>
+          <a href="#about">ABOUT</a>
+        </nav>
         <p class="dates">
           online at mrmind.com from 12 March 1998 to 2014. running again since
           September 2026, from its original source.
         </p>
       </header>
 
-      <section class="frame" aria-label="The Turing Test and the Blurring Test">
-        <div class="years">
-          <div><b>1950</b> <span>The Turing Test</span></div>
-          <div><b>2000</b> <span>The Blurring Test</span></div>
-        </div>
-        <p>
-          Named for British mathematician, Alan Turing, The Turing Test is a
-          milestone in the history of the relationship between humans and
-          machines. The Turing Test is about machine progress; the computer
-          convinces a human judge that it is, or is indistinguishable from, a
-          human.
-        </p>
-        <p>
-          Turning the Turing Test upside down, MRMIND challenges you to prove to
-          him that you are human. Can you claim that your "human" attributes
-          will forever be exclusively human?
-        </p>
-        <p>
-          The Blurring Test is about human progress: Someday it might be
-          important to convince our computers (and each other) that we are
-          human.
-        </p>
-        <p class="attrib">Peggy Weil, from the original site.</p>
-      </section>
-
-      <section class="note">
-        <h2>This is a reprise</h2>
-        <p>
-          MR MIND is not a modern chatbot and is not pretending to be one. He
-          was written line by line in NeuroScript, a scripting language sold by
-          NativeMinds of San Francisco, and he ran on their NeuroServer from
-          1998 until the operating system underneath him died in 2014. Every
-          word he says here was typed by Peggy Weil, or by Bear or J.B.
-          Zimmerman, before 2002.
-        </p>
-        <p>
-          What runs on this page is a re-implementation of the original matching
-          engine in JavaScript, built from the surviving source, from
-          NativeMinds' own language manual, and from the eight patents the
-          company filed. No language model is involved at any point. MR MIND
-          cannot say anything he was not already written to say, which is the
-          whole point of him.
-        </p>
-        <p>
-          He stumbles. He misreads you. He answers a question you did not ask.
-          That was true in 1998 and it is true here, and it is the part worth
-          keeping.
-        </p>
-      </section>
-
-      <section class="bot" id="talk">
-        <div class="minds">
-          <div class="mind">
-            <img
-              src="/mrmind/assets/yourmind.png"
-              alt="A human brain in cross-section, with a magnifying lens over a pair of walking legs."
-              width="280"
-              height="300"
-            />
+      <main id="talk">
+        <div class="stage">
+          <figure class="head you">
+            <div class="pic">
+              <img
+                src="/mrmind/assets/yourmind.png"
+                alt="Your mind: a human head in profile, the brain in green, with a lens over it."
+                width="280"
+                height="300"
+              />
+              <div class="lens" id="lensyou" aria-hidden="true"><i class="on"></i><i></i></div>
+            </div>
             <p class="label you">your mind</p>
-          </div>
-          <div class="mind">
-            <img
-              src="/mrmind/assets/mrmind.png"
-              alt="A head drawn as a circuit board, with a magnifying lens over an eye."
-              width="310"
-              height="210"
-            />
+          </figure>
+
+          <figure class="head mm">
+            <div class="pic">
+              <img
+                src="/mrmind/assets/mrmind.png"
+                alt="Mr mind: a head in profile facing yours, the brain drawn as a circuit board, with a lens over it."
+                width="310"
+                height="210"
+              />
+              <div class="lens" id="lensmm" aria-hidden="true"><i class="on"></i><i></i></div>
+            </div>
             <p class="label mm">mr mind</p>
+          </figure>
+
+          <div id="reply" aria-live="polite" aria-atomic="true">
+            <p class="status" id="boot">Waking MR MIND up...</p>
           </div>
-        </div>
 
-        <div
-          id="transcript"
-          class="ephemeral"
-          aria-live="polite"
-          aria-atomic="false"
-        >
-          <p class="status" id="boot">Waking MR MIND up...</p>
-        </div>
-
-        <form class="ask" id="ask" autocomplete="off">
-          <div class="askfield">
+          <form class="ask" id="ask" autocomplete="off">
             <label class="reply" for="said">Enter Your Reply:</label>
             <input
               type="text"
               id="said"
               name="said"
               maxlength="255"
-              size="30"
               disabled
+              enterkeyhint="send"
               aria-describedby="status"
             />
-          </div>
-          <button type="submit" id="enter" disabled>Enter</button>
-        </form>
-        <p class="status" id="status">
-          <button type="button" class="restart" id="restart" hidden>
-            start over
-          </button>
-          <label class="keep"
-            ><input type="checkbox" id="keep" /> keep the conversation on
-            screen</label
-          >
-        </p>
+            <button type="submit" id="enter" disabled>Enter</button>
+          </form>
+        </div>
 
-        <p class="disclaimer">
-          MRMIND is a computer program, not a human! He requires patience as he
-          tries to respond to you. He doesn't think or understand or feel....but
-          he isn't so sure that you do either.
-          <br /><br />
-          <b>2026:</b> unlike in 1998, nobody is reading the logs. This page
-          runs entirely in your browser. Nothing you type is sent anywhere,
-          stored, or seen by us.
-        </p>
+        <div class="under">
+          <p class="pw" data-pw="Advisory: 2026 paragraph drafted for PW to edit" style="margin: 0">
+            MRMIND is a computer program, not a human! He requires patience as he
+            tries to respond to you. He doesn't think or understand or feel....but
+            he isn't so sure that you do either.
+            <br /><br />
+            <b>2026:</b> as in 1998, transcripts of conversations are saved.
+            They are saved anonymously: no address, no account and nothing that
+            identifies you is kept, only the words typed and the name you give
+            MR MIND. Answers to some of his questions are added to lists. To
+            talk without leaving a trace, tick Ghost and nothing you type is
+            saved.
+          </p>
+          <p class="controls" id="status">
+            <label
+              ><input type="checkbox" id="ghost" /> Ghost: do not save this
+              conversation</label
+            >
+            <button type="button" class="restart" id="restart" hidden>
+              start over
+            </button>
+          </p>
+        </div>
+      </main>
+
+      <section class="more" id="intro">
+        <h2>Intro</h2>
+        <div class="tests">
+          <div>
+            <h3>1950: The Turing Test</h3>
+            <p>
+              The Turing Test, a thought experiment posited by computer
+              scientist Alan Turing, is a milestone in the relationship between
+              humans and machines.
+            </p>
+            <p>
+              The Turing Test is about machine progress: the computer convinces
+              a human judge that it is, or is indistinguishable from, a human.
+            </p>
+          </div>
+          <div>
+            <h3>2000: The Blurring Test</h3>
+            <p>
+              Turing the Turing Test on its head, MrMind challenges you to
+              prove to him that you are human. Can you claim that your human
+              traits distinguish you as human?
+            </p>
+            <p>
+              The Blurring Test is about human progress: Someday it will be
+              important to convince our machines, (and each other) that we are
+              human.
+            </p>
+          </div>
+          <div class="wide pw" data-pw="PW still deciding: Convergence or Converging">
+            <h3>2026: The Convergence Test</h3>
+            <p>
+              The Converging Test looks at the changing boundary between humans
+              and machines. There is still time to consider our human identity
+              as we make this transition. Who or what do we want to be in
+              relationship to our creations?
+            </p>
+          </div>
+        </div>
       </section>
 
-      <section class="colophon">
-        <h2>Credits</h2>
-        <p class="credits">
-          <b>MR MIND created and produced by</b>
-          <span class="name">Peggy Weil</span><br />
-          <b>Creative producer (1998)</b> <span class="name">David Steuer</span><br />
-          <b>Bot scripting</b>
-          <span class="name">Bear, J.B. Zimmerman and Peggy Weil</span><br />
-          <b>Visual engineering and design</b>
-          <span class="name">Todd Ingalls</span><br />
-          <b>A project of</b> WebLAB, with funding from WebLAB's Development
-          Fund (1998)<br />
-          <span class="name">Marc Weiss</span> executive producer,
-          <span class="name">Barry Joseph</span> supervising producer<br />
-          <b>Original project scripted in</b> NeuroScript, on NeuroServer, by
-          NativeMinds, Inc., San Francisco<br /><br />
-          <b>2026 revival</b> <span class="name">Halim Madi</span>, with Peggy
-          Weil
-        </p>
+      <section class="more" id="about">
+        <h2>About</h2>
 
-        <details>
+        <div class="prose" id="history">
+          <h4 style="margin-top: 0">History</h4>
+          <p>
+            On March 12, 1998, Peggy Weil initiated a global conversation on
+            humans and machines in the form of an online chatbot named MrMind.
+            MrMind administers The Blurring Test asking, &ldquo;Can you
+            convince me that you are human?&rdquo; For over sixteen years,
+            through 2014 (and then on to 2016) users from all over the world
+            logged on to the website and chatted to MrMind about what it means
+            to be human. The transcripts from these conversations form a modern
+            human portrait, one part selfie and one part map, charting the
+            shifting territory between humans and machines; our version of
+            ourselves during a significant change in the relationship.
+          </p>
+          <p>
+            MrMind doesn&rsquo;t claim that he or any other machine has, or
+            will ever have, attributes we consider to be exclusively human.
+            Instead, he asks us to state and define these attributes.
+            Deceptively simple, they describe our attempt to draw a boundary
+            around our identity: &ldquo;I can control my actions; I am flesh; I
+            can jump over puddles; I can catch diseases; I can recite
+            Shakespeare; I can beat you in chess&rdquo; claims we&rsquo;re
+            rapidly ceding to the machine. We&rsquo;re adjusting but there is
+            still time to consider our human identity as we make the
+            transition. Why not talk it over with a machine?
+          </p>
+          <p>
+            The Blurring Test: Songs of MrMind has been developed as a song
+            cycle with the composers&rsquo; collective, VARISPEED. The
+            libretto, by Peggy Weil, is distilled from sixteen years of online
+            conversations from all over the world; a human chorus proclaiming
+            what it is to be human at the dawn of the 21st century.
+          </p>
+          <!-- PW: "possibly adding a couple of images? if so, I will supply
+               better ones and photo credit/captions". They go here. -->
+        </div>
+
+        <div class="prose" id="reprise">
+          <h4>This is a reprise</h4>
+          <p>
+            MR MIND is not a modern chatbot and is not pretending to be one. He
+            was written line by line in NeuroScript, a scripting language sold by
+            NativeMinds of San Francisco, and he ran on their NeuroServer from
+            1998 until the operating system underneath him died in 2014. Every
+            word he says here was typed by Peggy Weil, or by Bear or J.B.
+            Zimmerman.
+          </p>
+          <p>
+            What runs on this page is a re-implementation of the original matching
+            engine in JavaScript, built from the surviving source, from
+            NativeMinds' own language manual, and from the eight patents the
+            company filed. No language model is involved at any point. MR MIND
+            cannot say anything he was not already written to say, which is the
+            whole point of him.
+          </p>
+          <p>
+            He stumbles. He misreads you. He answers a question you did not ask.
+            That was true in 1998 and it is true here, and it is the part worth
+            keeping.
+          </p>
+
+          <details class="pw" data-pw="PW to edit">
           <summary>What is faithful here, and what is not</summary>
           <p>
-            The engine reads the original 49 NeuroScript files of the Mrmind3
-            build and reproduces NeuroServer's pattern matching, its best-fit
+            The engine reads the 49 NeuroScript files of Peggy Weil's last
+            build, from September 2014, and reproduces NeuroServer's pattern matching, its best-fit
             topic selection, its focus of attention, and its sequence topics.
             Nothing MR MIND says is generated.
           </p>
           <ul>
             <li>
               <b>He sometimes picks a different topic.</b> Replaying MR MIND's
-              own conversation database, 7,304 turns recorded from 2000 onward,
+              own conversation database, 7,304 turns recorded from 2000 onward
+              (measured on the 2001 build),
               this engine answers on all but 25 of the turns the original
               answered, and reaches for a fallback line at the same rate, but it
               chooses the same topic 39% of the time. A different topic winning the best-fit contest is
@@ -593,41 +783,115 @@
             reported in the repository.
           </p>
         </details>
+          <details class="pw" data-pw="PW draft, to edit">
+            <summary>Where the pieces came from</summary>
+            <p>
+              MrMind, written in NativeMind&rsquo;s NeuroScript ran on a
+              donated T1 line from 1998 to 2014 until it became impossible to
+              run the code any longer on evolving equipment and OS standards.
+              The source, the compiled bot, the server binary and conversation
+              database and the website and the conversation databases were
+              kept by Peggy weil, and shared in August 2026. NativeMinds&rsquo;
+              NeuroScript manual was found inside the archive itself, in the
+              help folder shipped with NeuroServer 2.2.
+            </p>
+          </details>
+        </div>
 
-        <p style="margin-top: 22px">
-          Code and scripts: Peggy Weil, available on request.
+        <div id="credits">
+          <h4>Credits</h4>
+          <p class="credits pw" data-pw="Credits: PW to supply or approve">
+          <b>MR MIND created and produced by</b>
+          <span class="name">Peggy Weil</span><br />
+          <b>Creative producer (1998)</b> <span class="name">David Steuer</span><br />
+          <b>Bot scripting</b>
+          <span class="name">Bear, J.B. Zimmerman and Peggy Weil</span><br />
+          <b>Visual engineering and design</b>
+          <span class="name">Todd Ingalls</span><br />
+          <b>A project of</b> WebLAB, with funding from WebLAB's Development
+          Fund (1998)<br />
+          <span class="name">Marc Weiss</span> executive producer,
+          <span class="name">Barry Joseph</span> supervising producer<br />
+          <b>Original project scripted in</b> NeuroScript, on NeuroServer, by
+          NativeMinds, Inc., San Francisco<br /><br />
+          <b>2026 revival</b> <span class="name">Halim Madi</span>, with Peggy
+          Weil
         </p>
-
-        <details>
-          <summary>Where the pieces came from</summary>
-          <p>
-            MR MIND ran on a T1 line from 1998 to 2014, for a while on an NT
-            emulator, and finally stopped when the operating system it needed
-            became obsolete. The source, the compiled bot, the server binary and
-            the conversation databases were kept by Peggy Weil, carried off the
-            Vaio that served them, and shared in August 2026. The site images
-            were recovered from the Internet Archive. NativeMinds'
-            NeuroScript manual was found inside the archive itself, in the help
-            folder shipped with NeuroServer 2.2.
+          <p class="credits" style="margin-top: 18px">
+            Code and scripts: Peggy Weil, available on request.
           </p>
-        </details>
+        </div>
       </section>
     </div>
 
     <script type="module">
       import { Bot } from "/mrmind/engine/src/index.js";
-      import { applyOverlay, fetchLiveOverlay } from "/mrmind/admin/overlay.js";
+      import { applyOverlay, fetchLiveOverlay, rpc } from "/mrmind/admin/overlay.js";
 
-      const transcript = document.getElementById("transcript");
+      const params = new URLSearchParams(location.search);
+      if (params.has("marks")) document.body.classList.add("marks");
+
+      // ---- the opening video ---------------------------------------------
+      const opening = document.getElementById("opening");
+      const film = document.getElementById("film");
+      const field = document.getElementById("said");
+      let opened = false;
+      function endOpening() {
+        if (opened) return;
+        opened = true;
+        opening.classList.add("gone");
+        film.pause();
+        setTimeout(() => (opening.hidden = true), 950);
+        removeEventListener("keydown", endOpening);
+        if (!field.disabled) field.focus({ preventScroll: true });
+      }
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (params.has("novideo") || still || location.hash.length > 1) {
+        opened = true;
+      } else {
+        opening.hidden = false;
+        film.addEventListener("ended", endOpening);
+        film.addEventListener("error", endOpening);
+        opening.addEventListener("click", endOpening);
+        addEventListener("keydown", endOpening);
+        // A browser that will not start a video on its own goes straight to
+        // the conversation; so does one that stalls.
+        Promise.resolve(film.play()).catch(endOpening);
+        setTimeout(endOpening, 16000);
+      }
+
+      // ---- the brains: frames of MA1.gif and MB2.gif, cross-fading ---------
+      function cycle(id, frames, everyMs, offsetMs) {
+        const [a, b] = document.getElementById(id).children;
+        let n = 0;
+        let top = a;
+        const at = (i) => `${(i / (frames - 1)) * 100}% 0`;
+        a.style.backgroundPosition = at(0);
+        if (still) return;
+        setTimeout(function next() {
+          n = (n + 1) % frames;
+          const under = top === a ? b : a;
+          under.style.backgroundPosition = at(n);
+          under.classList.add("on");
+          top.classList.remove("on");
+          top = under;
+          setTimeout(next, everyMs);
+        }, offsetMs);
+      }
+      cycle("lensyou", 13, 7000, 5000);
+      cycle("lensmm", 15, 7000, 8500);
+
+      // ---- the conversation -----------------------------------------------
+      const replyBox = document.getElementById("reply");
       const boot = document.getElementById("boot");
       const form = document.getElementById("ask");
-      const field = document.getElementById("said");
       const enter = document.getElementById("enter");
-      const status = document.getElementById("status");
       const restart = document.getElementById("restart");
+      const ghost = document.getElementById("ghost");
 
       let program = null;
       let bot = null;
+      let conversation = null;
 
       function esc(s) {
         return String(s).replace(
@@ -653,49 +917,71 @@
           );
       }
 
-      // 1998: only the exchange in front of you stays on screen; older turns
-      // vanish. Peggy, Nov 10 2026: keep that as the default, with a toggle.
-      const keep = document.getElementById("keep");
-      keep.addEventListener("change", () => {
-        transcript.classList.toggle("ephemeral", !keep.checked);
-      });
-      function fade() {
-        for (const t of transcript.querySelectorAll(".turn:not(.past)"))
-          t.classList.add("past");
-      }
-
-      function sayUser(text) {
-        fade();
-        const p = document.createElement("p");
-        p.className = "turn said";
-        p.innerHTML = "<b>you said</b>" + esc(text);
-        transcript.appendChild(p);
-      }
-
+      // One screen, as in 1998: only MR MIND's current reply is shown, and
+      // what you typed does not linger.
       function sayBot(lines) {
-        const div = document.createElement("div");
-        div.className = "turn";
+        replyBox.innerHTML = "";
         for (const line of lines) {
           const p = document.createElement("p");
           p.className = "mindtext";
           p.innerHTML = render(line);
-          div.appendChild(p);
+          replyBox.appendChild(p);
         }
-        transcript.appendChild(div);
-        div.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        replyBox.scrollTop = 0;
+      }
+
+      // ---- saving: transcripts and the lists, unless Ghost is ticked -------
+      // Nothing identifies the visitor: the conversation id is a random number
+      // made here, and no address or account is sent or stored.
+      try {
+        ghost.checked = localStorage.getItem("mrmind-ghost") === "1";
+      } catch {}
+      ghost.addEventListener("change", () => {
+        try {
+          localStorage.setItem("mrmind-ghost", ghost.checked ? "1" : "0");
+        } catch {}
+      });
+      // One request at a time, so lines are stored in the order they were said.
+      let queue = Promise.resolve();
+      const send = (fn, args) =>
+        (queue = queue
+          .then(() => rpc(fn, args))
+          .catch((e) => console.warn("MR MIND: not saved", e)));
+      const plain = (line) =>
+        String(line).replace(/<BR>/gi, " ").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+      function save(userText, botLines) {
+        // The scripts' SayToFile lines wait in bot.files; empty it either way.
+        const files = [...bot.files];
+        bot.files.clear();
+        if (ghost.checked || params.has("nosave")) return;
+        const lines = [];
+        if (userText) lines.push({ s: "user", t: userText });
+        for (const l of botLines) lines.push({ s: "mrmind", t: plain(l) });
+        if (lines.length)
+          send("mrmind_log_turn", { p_conversation: conversation, p_lines: lines });
+        for (const [path, fileLines] of files) {
+          // "C:\Program Files\NativeMinds\TextFiles\Original.txt" -> "Original.txt"
+          const file = path
+            .replace(/^.*TextFiles[\\/?]/i, "")
+            .replace(/^.*:[\\/]/, "")
+            .replace(/\\/g, "/");
+          for (const line of fileLines)
+            send("mrmind_save_line", { p_file: file, p_line: line, p_conversation: conversation });
+        }
       }
 
       function ready(on) {
         field.disabled = !on;
         enter.disabled = !on;
-        if (on) field.focus();
+        if (on && opened) field.focus({ preventScroll: true });
       }
 
       function begin() {
-        transcript.innerHTML = "";
         bot = new Bot(program, {});
-        const opening = bot.start();
-        if (opening && opening.length) sayBot(opening);
+        conversation = crypto.randomUUID();
+        const first = bot.start() || [];
+        sayBot(first);
+        save("", first);
         restart.hidden = false;
         ready(true);
       }
@@ -705,26 +991,25 @@
         const text = field.value.trim();
         if (!text || !bot) return;
         field.value = "";
-        sayUser(text);
         let reply = [];
         try {
           reply = bot.input(text) || [];
         } catch (err) {
-          status.textContent =
-            "MR MIND crashed on that one. He used to do that too.";
+          sayBot(["MR MIND crashed on that one. He used to do that too."]);
           console.error(err);
           return;
         }
-        if (reply.length) sayBot(reply);
-        field.focus();
+        sayBot(reply);
+        save(text, reply);
+        field.focus({ preventScroll: true });
       });
 
       restart.addEventListener("click", () => {
         begin();
       });
 
-      // Peggy's 2026 edits (made in /mrmind/admin) sit on top of the 2001
-      // bot. If they cannot be fetched, the untouched bot still runs.
+      // Peggy's edits made in /mrmind/admin sit on top of the built bot. If
+      // they cannot be fetched, the untouched bot still runs.
       Promise.all([
         fetch("/mrmind/bot.json").then((r) => {
           if (!r.ok) throw new Error("bot.json " + r.status);

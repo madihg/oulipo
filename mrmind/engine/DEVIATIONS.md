@@ -363,6 +363,78 @@ NFA to consult, this port asks the equivalent question of the value at run time.
 A robot sentence that happens to be quoted back by the user would score as input
 here and did not there; no such turn appears in the corpus.
 
+### C1 revised (December 2026). A follow-up on `?WhatRobotSaid` / `?LastTopic` wins the turn after its question
+
+C1 above made every match on bot state score as a flat attribute test (2000).
+That fixed the 125,247-point follow-ups, and it broke the thing the follow-ups
+are for. A topic such as
+
+```
+Topic "something original" is
+	If ?WhatRobotSaid matches "Say something original."
+	Then
+		Remember ?UserOriginal is ?WhatUserSaid;
+		SayToFile "...\TextFiles\Original.txt" ?Name + ?IPaddress + " says: " + ?UserOriginal;
+```
+
+has no condition on what the user typed, so at 2000 it lost best-fit to any
+topic that matched a word of the answer, and the answer never reached its file.
+Peggy Weil reported exactly this in December 2026 ("these topics work, but they
+don't store the variable").
+
+Evidence that NeuroServer let the follow-up win: Peggy's own NeuroServer 3.5
+console logs of 26 August and 1 September 2014 (not in git, they hold real
+input). After "Who or what do you think I am?", the input "I am superhuman" is
+written to WhatAmIQ.txt, although the build has a topic "I am superhuman" that
+matches it word for word; after "What are you thinking about right now?",
+"about you" goes to Thought.txt; after "By the way, where do you live?", "I'm
+invisible" goes to LivesIn.txt.
+
+Now (`selectionCtx.match`, option `botStateScored`, default on): a static
+pattern matched against `?WhatRobotSaid` or `?LastTopic` is scored on the words
+of the sentence it matched, as before C1, plus the attribute bonus, with a floor
+(`BOT_STATE_FLOOR`, 18000) so that a short question ("Who?") or a topic name
+still outranks what a long sentence earns a content topic. A dynamic pattern on
+the same attributes (`"Why are you using " + ?Name + "<BR>as your name?"`)
+is scored the same way on the sentence it matched. Everything else in C1 stands:
+`?Name` and other bot state still score as attribute tests.
+
+Second fix, same idiom: `AND Notheard ?DescriptionQuestion` (Defaults/Answers.n,
+"Really Thinking2") uses an attribute as the pattern. When that attribute held
+nothing, the empty pattern matched everything, so the guard was always false and
+the topic could never run. A bare attribute that holds nothing now matches
+nothing (`Bot.emptyMemPattern`).
+
+Measured by replaying the 191 logged turns of those two 2014 sessions with the
+recorded `?WhatRobotSaid` forced each turn: identical reply 60 before, 70
+after; of the 28 file writes NeuroServer logged, this engine wrote the same file
+on 9 before and 16 after. Most of the remaining 12 come from topics Peggy was
+editing on the server that day, or from `?LastTopic`, which the replay cannot
+force. `engine/test/textfiles.test.mjs` pins the behaviour.
+
+**Judgement calls.** The floor is a number chosen here, not one from a source.
+And this was NOT re-measured against the 2001 conversation database
+(`conformance.mjs`): that corpus and the 2001 scripts were not on the machine
+that made the change. C1 was introduced because the unfloored version of this
+scoring lowered agreement with the 2001 logs, so expect the same-topic rate in
+`test/REPORT.md` to move when it is next run; `new Bot(program, {
+botStateScored: false })` gives the C1 behaviour back for comparison.
+
+### The 2014 build is compiled against the NeuroServer 2.2 library
+
+`bot.json` is built from `7_Neuroscript_090514/NeuroScript_090514` (MRMIND4,
+last saved 5 September 2014, run on NeuroServer 3.5). That folder holds the
+bot's own 48 scripts and the manifest. The one `LIBRARY:` entry
+(`StdQuestion/combis/QuesResDebug.us.n`) exists there only compiled (`.nso`),
+so it is read from the NeuroServer 2.2 Library in the 2001 archive
+(`compile.mjs`, `LIBRARY_ROOT`). Whatever NativeMinds changed in the question
+library between 2.2 and 3.5 is therefore missing. One visible case: the 2014
+example "Define Human" is not classified as a `?DescriptionQuestion` by the 2.2
+library, so "Define human" answers only longer phrasings.
+
+The 2014 scripts parse with no warning and no unknown command: nothing in them
+needs a NeuroScript 3.5 feature this engine lacks.
+
 ### C2. `?WhatUserMeant` counts as the input
 
 Same site. Kept separate from C1 because it is a separate claim, and it is

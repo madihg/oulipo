@@ -29,6 +29,8 @@
           <button data-tab="topics" class="on">Topics</button>
           <button data-tab="lists">Word lists</button>
           <button data-tab="new">New topic</button>
+          <button data-tab="saved">Saved lists</button>
+          <button data-tab="transcripts">Transcripts</button>
           <button data-tab="log">Change log</button>
           <button data-tab="help">How this works</button>
         </nav>
@@ -77,6 +79,27 @@
             <div class="editor wide" id="new-editor"></div>
           </div>
 
+          <!-- Saved lists: what the scripts keep with SayToFile. Read only. -->
+          <div data-panel="saved" hidden>
+            <div class="split">
+              <ul id="saved-list" class="list"></ul>
+              <div id="saved-view" class="editor">
+                <p class="empty">These are the text files: the answers visitors give to MR MIND's questions ("Say something original."), one list per file, as in 1998. Pick a list on the left. Nothing here can be edited.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transcripts. Read only. -->
+          <div data-panel="transcripts" hidden>
+            <div class="split">
+              <ul id="tr-list" class="list"></ul>
+              <div id="tr-view" class="editor">
+                <p class="empty">Every conversation on the live page is saved here without a name, address or anything else that identifies the visitor, unless they ticked Ghost. Pick a conversation on the left, or download them all.</p>
+                <p><button id="tr-all">Download all transcripts (.txt)</button> <button id="tr-month">Download the last 30 days (.txt)</button></p>
+              </div>
+            </div>
+          </div>
+
           <!-- Change log -->
           <div data-panel="log" hidden>
             <div class="editor wide">
@@ -90,12 +113,14 @@
           <div data-panel="help" hidden>
             <div class="editor wide prose">
               <h2>How this works</h2>
-              <p><b>Topics.</b> MR MIND is 691 topics from the 2001 scripts. Each topic listens for certain sentences and answers with one of its replies. Search finds a topic by its name, by an example sentence, or by anything he says.</p>
+              <p><b>Topics.</b> MR MIND is 701 topics from your 2014 scripts (NeuroScript_090514). Each topic listens for certain sentences and answers with one of its replies. Search finds a topic by its name, by an example sentence, or by anything he says.</p>
               <p><b>Changing a reply.</b> Open a topic, edit the text, press Save. When a reply has several versions he picks one at random. A new line in the box becomes a line break on the page.</p>
               <p><b>Teaching him new sentences.</b> Under "Also answer these sentences", add a sentence that should reach the topic. He will answer it with the topic's first reply.</p>
               <p><b>Word lists</b> are the dictionary. GRINNIES is the list of smileys, for example. Add a word and every topic that uses the list hears it.</p>
               <p><b>Draft and Publish.</b> Everything you change goes into a draft. The test chat on the right always runs the draft. Visitors at oulipo.xyz/mrmind only see your changes after you press <b>Publish to the live page</b>.</p>
-              <p><b>Nothing is lost.</b> Your 2001 scripts are never changed. Every edit sits on top of them, shows the original next to it, and can be reverted. The change log can undo anything.</p>
+              <p><b>Saved lists</b> are the text files: when MR MIND asks "Say something original." the answer is added to Original.txt, and so on. <b>Transcripts</b> are whole conversations. Both are read only, both can be downloaded as text, and neither holds an address or anything that identifies a visitor. A visitor who ticks Ghost on the page is not saved at all.</p>
+              <p><b>Can you ...?</b> The topic "Can you reflected" repeats a "Can you ...?" question back. The word list CANYOUEXCEPTIONS (under Word lists) holds the words that stop it: add a word there and questions holding it go to your other topics instead.</p>
+              <p><b>Nothing is lost.</b> Your 2014 scripts are never changed. Every edit sits on top of them, shows the original next to it, and can be reverted. The change log can undo anything.</p>
             </div>
           </div>
         </section>

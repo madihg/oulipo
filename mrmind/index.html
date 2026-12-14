@@ -949,13 +949,21 @@
           .catch((e) => console.warn("MR MIND: not saved", e)));
       const plain = (line) =>
         String(line).replace(/<BR>/gi, " ").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+      let held = [];
       function save(userText, botLines) {
         // The scripts' SayToFile lines wait in bot.files; empty it either way.
         const files = [...bot.files];
         bot.files.clear();
         if (ghost.checked || params.has("nosave")) return;
-        const lines = [];
-        if (userText) lines.push({ s: "user", t: userText });
+        // A conversation is saved from the visitor's first reply on: a page
+        // that is only opened leaves nothing behind.
+        if (!userText) {
+          held = botLines.map((l) => ({ s: "mrmind", t: plain(l) }));
+          return;
+        }
+        const lines = held;
+        held = [];
+        lines.push({ s: "user", t: userText });
         for (const l of botLines) lines.push({ s: "mrmind", t: plain(l) });
         if (lines.length)
           send("mrmind_log_turn", { p_conversation: conversation, p_lines: lines });

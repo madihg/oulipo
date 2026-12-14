@@ -1,6 +1,6 @@
 // Runs every unit test file and exits non-zero if any of them fails.
 //
-// The six test files are plain scripts, not `node:test` suites, so
+// The test files are plain scripts, not `node:test` suites, so
 // `node --test engine/test` mis-collects them. Use this instead:
 //
 //   node engine/test/all.mjs
@@ -30,6 +30,8 @@ const files = [
   "smoke.test.mjs",
   "spellcheck.test.mjs",
   "bestfit.test.mjs",
+  "textfiles.test.mjs",
+  "smoke2014.test.mjs",
 ];
 
 let failed = 0;

@@ -1,7 +1,7 @@
 // mrmind/admin/overlay.js
 //
 // Peggy's 2026 edits, applied on top of bot.json at load time. The compiled
-// 2001 bot (plus scripts-2026) is never changed: the live page and the admin
+// 2014 bot (plus scripts-2026) is never changed: the live page and the admin
 // both fetch bot.json, then apply this overlay to a copy of it.
 //
 // Overlay shape (stored in Supabase, schema mrmind, table overlay):

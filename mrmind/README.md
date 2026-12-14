@@ -10,10 +10,12 @@ San Francisco, and ran on their NeuroServer under Windows. NativeMinds was
 bought by Verity in 2004 and folded into HP; the product is gone and the
 operating system MR MIND needed died with it. What is here is a
 re-implementation of NeuroServer's matching engine in JavaScript, reading
-Peggy's original scripts unchanged.
+Peggy's original scripts. Since December 2026 it runs her last build, the
+scripts as she left them on 5 September 2014.
 
 **No language model is used anywhere in this project at runtime.** MR MIND can
-only say sentences that were typed into a `.n` file before 2002. If a reply
+only say sentences that were typed into a `.n` file (or, since 2026, into the
+admin by Peggy). If a reply
 looks generated, it is a bug, and it is worth reporting.
 
 ---
@@ -23,7 +25,8 @@ looks generated, it is a bug, and it is worth reporting.
 ```
 archive/                  Peggy's Drive folder, mirrored (not in git: her copyright)
   1_NeuroServer_.../
-    NeuroScript/          the bot: Mrmind3 is the one that shipped
+    NeuroScript/          the 2001 build (Mrmind3) and the shared Library
+  7_Neuroscript_090514/   the 2014 build (MRMIND4): the one that ships
     Program/Help/         NativeMinds' own NeuroScript 2.2 manual
 spec/                     the language, written down: how NeuroScript works
 engine/
@@ -32,17 +35,50 @@ engine/
   src/pattern.js          the pattern matcher (* # % ^ ' , . and the star buffer)
   src/specificity.js      best-fit scoring
   src/runtime.js          the run loop, focus of attention, sequence topics
-  build/compile.mjs       the 49 source files -> bot.json
+  build/compile.mjs       the 49 source files + scripts-2026/edits.mjs -> bot.json
   test/                   unit tests, plus conformance against the 2001 logs
+scripts-2026/edits.mjs    every 2026 change to the scripts, as find-and-replace data
+admin/                    Peggy's editor, saved lists and transcripts (Supabase)
 bot.json                  the compiled bot, loaded by the browser
 index.html                the page
 assets/                   the 2001 site images, recovered from the Internet Archive
 ```
 
-The shipped bot is defined by `Mrmind3/MRMIND3.vsr`, whose `[FILES]` section
-lists 49 source files in build order. Those files hold 691 categories, 688
-topics and 3 scenarios, plus 228 pattern lists. Build order matters: it fixes the order Priority and Default
-topics run in, and the initial focus of attention.
+The shipped bot is defined by `NeuroScript_090514/MRMIND4.vsr`, whose `[FILES]`
+section lists 49 source files in build order (the same 49 names as the 2001
+build). With the 2026 edits they hold 701 categories and 233 pattern lists.
+Build order matters: it fixes the order Priority and Default topics run in, and
+the initial focus of attention.
+
+What changed from the 2001 build (Mrmind3) to the 2014 one, before any 2026
+edit: 691 to 700 categories; 13 topics added (social media, texting, "I need
+love", "Tell me a secret", "I can vote", "I'm not competitive" and others), 4
+gone, 57 changed across 19 files; one new pattern list (SOCIALMEDIA) and 11
+changed.
+
+## What is saved
+
+The page saves two things to Supabase (project `smytgqkgomsfyurskpcl`, schema
+`mrmind`), unless the visitor ticks Ghost:
+
+- **Transcripts** (`transcript_lines`): each line said, under a random
+  conversation id made in the browser.
+- **The text files** (`text_files`): every `SayToFile` line, under the file
+  name the script gives ("Original.txt"). `?IPaddress` is never set, so a line
+  reads "Peggy says: ..." where the 1998 files read "Peggy198.7.243.101 says: ...".
+
+No address, account, cookie or fingerprint is stored; the only name is the one
+the visitor typed to MR MIND. The tables have row level security on and no
+policies: the browser can only call `mrmind_log_turn` and `mrmind_save_line`
+(append only, length and rate capped), and reading needs an admin session
+(`mrmind_files`, `mrmind_file_lines`, `mrmind_transcripts`, `mrmind_transcript`).
+Peggy reads and downloads both in `/mrmind/admin` under "Saved lists" and
+"Transcripts". A transcript downloads as
+
+```
+MrMind:     Hi Peggy! Can you convince me that you are human?
+User Said:   I can jump over puddles
+```
 
 ## Running it
 
@@ -62,9 +98,9 @@ node engine/build/compile.mjs      # needs archive/ ; rebuilds bot.json
 node engine/test/conformance.mjs   # needs archive/ and corpus/ ; ~4 min
 ```
 
-Without `archive/`, `all.mjs` still exits 0 and still runs four of its six
-files; the two that rebuild from source say `skipped` and explain why. With the
-archive present it runs all six.
+Without `archive/`, `all.mjs` still exits 0: the suites that rebuild from
+source say `skipped` and explain why, and the rest run against the committed
+`bot.json`.
 
 The page uses root-absolute `/mrmind/...` paths so it behaves identically
 locally and in production, which is why the server runs from the repo root
@@ -75,7 +111,10 @@ need `compile.mjs` if you change a script, and for that you need the archive.
 
 ## Changing what MR MIND says
 
-Edit the `.n` file, re-run `compile.mjs`, reload. The scripts are the bot; the
+Peggy edits replies, word lists and new topics in `/mrmind/admin`; nothing
+below is needed for that. To change a script itself, add an entry to
+`scripts-2026/edits.mjs` (the archive is never edited), re-run `compile.mjs`,
+reload. The scripts are the bot; the
 JavaScript is only the interpreter. For example, `AboutMrMind/WhatIsMM.n`:
 
 ```
@@ -94,6 +133,12 @@ The language reference NativeMinds shipped with NeuroServer 2.2 is in
 `MANUAL__BestFit.txt` covers how MR MIND picks which topic answers you.
 
 ## How faithful is it
+
+The numbers in this section were measured on the 2001 build, before the
+December 2026 change to follow-up scoring (`engine/DEVIATIONS.md`, "C1
+revised"), and have not been re-run since: the conversation database was not
+at hand. The 2014 build has no conversation database, only two console logs,
+which are used in "C1 revised".
 
 `engine/test/conformance.mjs` replays MR MIND's own conversation database, 57
 sessions and 7,304 turns recorded between December 2000 and 2004, and compares

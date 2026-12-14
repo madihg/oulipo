@@ -184,7 +184,7 @@ function renderTopic(key) {
         <button type="button" data-act="save" class="primary">Save</button>
         ${edited ? `<button type="button" data-act="revert">Back to the original</button>` : ""}
       </div>
-      ${edited ? `<div class="orig"><b>Original (2001):</b><br>${orig.map(show).join("<br>— ")}</div>` : ""}
+      ${edited ? `<div class="orig"><b>Original:</b><br>${orig.map(show).join("<br>— ")}</div>` : ""}
     </div>`;
   });
   box.innerHTML = h;
@@ -308,7 +308,7 @@ function renderList(name) {
     <p class="hint"># matches any ending (annoy# = annoyed, annoying). * matches any words in between.</p>
     <ul class="chips" id="lw">${cur.map((w, i) => `<li>${esc(w)}<button data-i="${i}" title="Remove">×</button></li>`).join("")}</ul>
     <form class="row" id="lw-add"><input type="text" placeholder="Add a word or phrase"><button>Add</button></form>
-    ${(state.draft.lists || {})[name] ? `<p><button id="lw-rev">Back to the original list</button></p><div class="orig"><b>Original (2001):</b> ${orig.map(esc).join(", ")}</div>` : ""}`;
+    ${(state.draft.lists || {})[name] ? `<p><button id="lw-rev">Back to the original list</button></p><div class="orig"><b>Original:</b> ${orig.map(esc).join(", ")}</div>` : ""}`;
   const commit = (next, what) => save(["lists", name], JSON.stringify(next) === JSON.stringify(orig) ? null : next, `Word list ${name}: ${what}`);
   $("lw").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; const n = cur.slice(); const [g] = n.splice(Number(b.dataset.i), 1); commit(n, `removed "${g}"`); };
   $("lw-add").onsubmit = (e) => { e.preventDefault(); const v = e.target.querySelector("input").value.trim(); if (v) commit([...cur, v], `added "${v}"`); };
@@ -415,10 +415,111 @@ document.addEventListener("click", (e) => {
   if (b && b.closest(".chat")) openTopic(b.dataset.open);
 });
 
+// ---------- saved lists and transcripts (read only) ----------
+const fileOf = (path) => String(path).replace(/^.*TextFiles[\\/?]/i, "").replace(/^.*:[\\/]/, "").replace(/\\/g, "/");
+/** { "Original.txt": ["something original", ...topic names] } from the scripts. */
+function scriptFiles() {
+  const out = {};
+  const text = (v) => (!v ? "" : v.t === "string" ? v.v : (v.args || []).map(text).join(""));
+  const walk = (items, cat) => {
+    for (const it of items || []) {
+      if (!it) continue;
+      if (it.c === "saytofile") {
+        const f = fileOf(text(it.file));
+        if (f) (out[f] ||= new Set()).add(cat.name);
+      }
+      if (it.body) walk(it.body, cat);
+      if (it.otherwise) walk([it.otherwise], cat);
+    }
+  };
+  for (const c of base.categories) walk(c.blocks, c);
+  return out;
+}
+function download(name, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+let savedFiles = [];
+let selectedFile = null;
+async function renderSaved() {
+  const known = scriptFiles();
+  let counts = [];
+  try { counts = (await rpc("mrmind_files", { p_token: token })) || []; } catch (e) { return handleErr(e); }
+  const byFile = Object.fromEntries(counts.map((c) => [c.file, c]));
+  const names = [...new Set([...Object.keys(known), ...counts.map((c) => c.file)])].sort((a, b) => a.localeCompare(b));
+  savedFiles = names.map((f) => ({ file: f, lines: byFile[f]?.lines || 0, last: byFile[f]?.last, topics: [...(known[f] || [])] }));
+  $("saved-list").innerHTML = savedFiles.map((f) => `<li><button data-file="${esc(f.file)}" class="${selectedFile === f.file ? "sel" : ""}${f.lines ? "" : " none"}">${esc(f.file)}<span class="tag">${f.lines}</span></button></li>`).join("");
+}
+$("saved-list").onclick = async (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  selectedFile = b.dataset.file;
+  const f = savedFiles.find((x) => x.file === selectedFile);
+  document.querySelectorAll("#saved-list button").forEach((x) => x.classList.toggle("sel", x === b));
+  let lines = [];
+  try { lines = (await rpc("mrmind_file_lines", { p_token: token, p_file: selectedFile })) || []; } catch (err) { return handleErr(err); }
+  $("saved-view").innerHTML = `<h2>${esc(selectedFile)}</h2>
+    <p class="meta">${lines.length} line${lines.length === 1 ? "" : "s"}${f && f.topics.length ? " · written by: " + f.topics.map((t) => `<button class="link" data-topic="${esc(t)}">${esc(t)}</button>`).join(", ") : ""}</p>
+    ${lines.length ? `<p><button id="saved-dl">Download ${esc(selectedFile)}</button></p><pre class="file">${lines.map((l) => esc(l.line)).join("\n")}</pre>` : `<p class="empty">Nothing saved yet. A line is added each time a visitor on the live page answers this topic (and has not ticked Ghost). The test chat here does not save.</p>`}`;
+  if ($("saved-dl")) $("saved-dl").onclick = () => download(selectedFile.replace(/\//g, "-"), lines.map((l) => l.line).join("\r\n") + "\r\n");
+  $("saved-view").querySelectorAll("[data-topic]").forEach((x) => (x.onclick = () => { const c = base.categories.find((k) => k.name === x.dataset.topic); if (c) openTopic(topicKey(c)); }));
+};
+
+// Peggy's format: the speaker, a colon, spaces, the words.
+const TR_LABEL = { mrmind: "MrMind:     ", user: "User Said:   " };
+function transcriptText(lines) {
+  let out = "";
+  let conv = null;
+  for (const l of lines) {
+    if (l.c !== conv) {
+      conv = l.c;
+      out += (out ? "\r\n" : "") + "=== " + new Date(l.at).toLocaleString() + " ===\r\n";
+    }
+    out += TR_LABEL[l.s] + l.t + "\r\n";
+  }
+  return out;
+}
+async function renderTranscripts() {
+  let r;
+  try { r = await rpc("mrmind_transcripts", { p_token: token, p_limit: 500, p_offset: 0 }); } catch (e) { return handleErr(e); }
+  const items = (r && r.items) || [];
+  $("tr-list").innerHTML = items.map((t) => `<li><button data-conv="${esc(t.conversation)}">${esc(when(t.started))}<span class="tag">${t.user_lines} repl${t.user_lines === 1 ? "y" : "ies"}</span></button></li>`).join("") || `<li class="empty" style="padding:10px">No conversations saved yet.</li>`;
+  if (r && r.total > items.length) $("tr-list").insertAdjacentHTML("beforeend", `<li class="empty" style="padding:10px">Showing the newest ${items.length} of ${r.total}. The downloads hold all of them.</li>`);
+}
+$("tr-list").onclick = async (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  document.querySelectorAll("#tr-list button").forEach((x) => x.classList.toggle("sel", x === b));
+  let lines = [];
+  try { lines = (await rpc("mrmind_transcript", { p_token: token, p_conversation: b.dataset.conv })) || []; } catch (err) { return handleErr(err); }
+  const text = transcriptText(lines);
+  $("tr-view").innerHTML = `<h2>${esc(lines.length ? when(lines[0].at) : "")}</h2>
+    <p><button id="tr-one">Download this conversation</button> <button id="tr-all">Download all transcripts (.txt)</button> <button id="tr-month">Download the last 30 days (.txt)</button></p>
+    <pre class="file">${esc(text)}</pre>`;
+  $("tr-one").onclick = () => download(`mrmind-transcript-${new Date(lines[0].at).toISOString().slice(0, 16).replace(/[:T]/g, "-")}.txt`, text);
+};
+$("tr-view").addEventListener("click", async (e) => {
+  const id = e.target.id;
+  if (id !== "tr-all" && id !== "tr-month") return;
+  const since = id === "tr-month" ? new Date(Date.now() - 30 * 864e5).toISOString() : null;
+  try {
+    const lines = (await rpc("mrmind_transcript", { p_token: token, p_conversation: null, p_since: since })) || [];
+    if (!lines.length) return toast("No conversations saved yet.");
+    download(`mrmind-transcripts-${new Date().toISOString().slice(0, 10)}.txt`, transcriptText(lines));
+  } catch (err) { handleErr(err); }
+});
+
 // ---------- tabs, auth ----------
 function selectTab(name) {
   document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
   document.querySelectorAll("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== name));
+  if (name === "saved") renderSaved();
+  if (name === "transcripts") renderTranscripts();
 }
 document.querySelector(".tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) selectTab(b.dataset.tab); };
 

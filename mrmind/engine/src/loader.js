@@ -97,7 +97,11 @@ export function loadProject(vsrPath, opts = {}) {
   const overlayRoot = opts.overlay ? resolve(opts.overlay) : null;
   const projectDir = dirname(vsr);
   // .../NeuroScript/Mrmind3/MRMIND3.vsr  ->  .../NeuroScript/Library
-  const libraryRoot = join(dirname(projectDir), "Library");
+  // The 2014 folder (NeuroScript_090514) was copied without NeuroServer 3.5's
+  // own Library directory, so a caller can point LIBRARY: somewhere else.
+  const libraryRoot = opts.libraryRoot
+    ? resolve(opts.libraryRoot)
+    : join(dirname(projectDir), "Library");
 
   const manifest = parseVsr(readFileSync(vsr, "latin1"));
   const entries = (manifest.FILES || []).filter((e) => e.enabled);

@@ -38,6 +38,9 @@ const SWITCH = "switch";
 const SWITCH_BACK = "switchback";
 const WAITING = "waiting";
 const RUNTIME_ERROR = "runtimeerror";
+// Least specificity of a ?WhatRobotSaid / ?LastTopic follow-up match (see
+// selectionCtx.match). Above what a long sentence earns a content topic.
+const BOT_STATE_FLOOR = 18000;
 
 const EXAMPLE_COMMANDS = new Set([
   "example",
@@ -171,6 +174,14 @@ export class Bot {
     this.spellcheck = options.spellcheck || ((s) => s);
     this.maxSteps = options.maxSteps || 20000;
     this.negatedSpecificity = options.negatedSpecificity ?? NEGATED_SPECIFICITY;
+    // A static pattern matched against what MrMind just said (?WhatRobotSaid)
+    // or the topic that just ran (?LastTopic) is scored on the words of the
+    // pattern, so a follow-up topic ("Who or what do you think I am?" ->
+    // "WhatAmIQ") outranks a topic that merely matches the user's answer.
+    // NeuroServer 3.5's own logs of August 2014 show exactly that ordering;
+    // see DEVIATIONS.md "C1 revised". Pass botStateScored: false for the
+    // earlier rule (a flat attribute score).
+    this.botStateScored = options.botStateScored !== false;
 
     this.patterns = buildPatternIndex(program);
     this.table =
@@ -494,6 +505,38 @@ export class Bot {
    * because its matcher NFA was built over the input alone.  Having no NFA to
    * consult, this port asks the equivalent question of the value at run time.
    */
+  /**
+   * A pattern that is one bare attribute holding nothing matches nothing.
+   * `?WhatUserMeant Contains ?DescriptionQuestion` with no description
+   * question on this turn used to render as the empty pattern, which
+   * `Contains` wraps in `*` and so matched every input; "Really Thinking2"
+   * (Defaults/Answers.n, `AND Notheard ?DescriptionQuestion`) could then never
+   * run. NeuroServer 3.5's log of 26 August 2014 shows it running.
+   */
+  emptyMemPattern(node) {
+    if (!node || node.t !== "mem") return false;
+    return !this.evalValue(node).some((v) => String(v).trim() !== "");
+  }
+
+  /** Word-frequency specificity of one literal sentence, cached. */
+  literalSpec(text) {
+    if (!this._literalSpec) this._literalSpec = new Map();
+    let s = this._literalSpec.get(text);
+    if (s === undefined) {
+      const scored = compileScored({ t: "string", v: text }, this.env, this.table);
+      s = Math.max(0, bestMatchSpecificity(scored, text, "matches"));
+      if (this._literalSpec.size > 500) this._literalSpec.clear();
+      this._literalSpec.set(text, s);
+    }
+    return s;
+  }
+
+  isBotStateMemref(lhs) {
+    if (!lhs || lhs.t !== "mem" || lhs.user) return false;
+    const key = String(lhs.name || "").toLowerCase();
+    return key === "whatrobotsaid" || key === "lasttopic";
+  }
+
   isInputMemref(lhs) {
     if (!lhs || lhs.t !== "mem" || lhs.user) return false;
     const key = this.memKey(lhs.name);
@@ -617,6 +660,7 @@ export class Bot {
     }
     const values = this.lhsValues(lhs);
     if (!values.length) return false;
+    if (this.emptyMemPattern(node)) return false;
     const compiled = this.compiledFor(node);
     for (const v of values) {
       const hit = matchPattern(compiled, v, test);
@@ -655,6 +699,7 @@ export class Bot {
       match: (lhs, test, node) => {
         const values = self.lhsValues(lhs);
         if (!values.length) return { truth: false, spec: 0 };
+        if (self.emptyMemPattern(node)) return { truth: false, spec: 0 };
         const staticLhs = !!lhs && lhs.t === "mem" && !lhs.user;
         const scored = staticLhs ? self.scoredFor(node) : null;
         // [BF "How Specificity is Determined"] specificity measures "how closely
@@ -685,21 +730,41 @@ export class Bot {
           // category selected here and then silent would break the run loop.
           const compiled = self.compiledFor(node);
           for (const v of values)
-            if (matchPattern(compiled, v, test))
+            if (matchPattern(compiled, v, test)) {
+              // A follow-up whose question carries the user's name
+              // (`?WhatRobotSaid matches "Why are you using " + ?Name + ...`)
+              // is scored on the sentence it matched, like its static twins.
+              if (self.botStateScored && self.isBotStateMemref(lhs))
+                return {
+                  truth: true,
+                  spec: bonus + Math.max(self.literalSpec(v), BOT_STATE_FLOOR),
+                };
               return { truth: true, spec: bonus };
+            }
           return { truth: false, spec: 0 };
         }
         let best = -1;
+        let botBest = -1;
         let gate = false;
         for (const v of values) {
           if (derived(v)) {
             const s = bestMatchSpecificity(scored, v, test);
             if (s > best) best = s;
+          } else if (self.botStateScored && self.isBotStateMemref(lhs)) {
+            // 2026-12: ?WhatRobotSaid / ?LastTopic follow-ups. See the note on
+            // `botStateScored` in the constructor and DEVIATIONS.md "C1 revised".
+            const s = bestMatchSpecificity(scored, v, test);
+            if (s > botBest) botBest = s;
           } else if (!gate && matchPattern(self.compiledFor(node), v, test)) {
             gate = true;
           }
         }
         if (best >= 0) return { truth: true, spec: best + bonus };
+        // A short question ("Who?") or a topic name scores low as a literal,
+        // so a follow-up gets a floor: the answer to what MrMind just asked
+        // belongs to the topic that asked it. DEVIATIONS.md "C1 revised".
+        if (botBest >= 0)
+          return { truth: true, spec: Math.max(botBest, BOT_STATE_FLOOR) + bonus };
         if (gate) return { truth: true, spec: bonus };
         return { truth: false, spec: 0 };
       },

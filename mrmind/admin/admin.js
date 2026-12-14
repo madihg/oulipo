@@ -487,9 +487,9 @@ function transcriptText(lines) {
 async function renderTranscripts() {
   let r;
   try { r = await rpc("mrmind_transcripts", { p_token: token, p_limit: 500, p_offset: 0 }); } catch (e) { return handleErr(e); }
-  const items = (r && r.items) || [];
+  const items = ((r && r.items) || []).filter((t) => t.user_lines > 0);
   $("tr-list").innerHTML = items.map((t) => `<li><button data-conv="${esc(t.conversation)}">${esc(when(t.started))}<span class="tag">${t.user_lines} repl${t.user_lines === 1 ? "y" : "ies"}</span></button></li>`).join("") || `<li class="empty" style="padding:10px">No conversations saved yet.</li>`;
-  if (r && r.total > items.length) $("tr-list").insertAdjacentHTML("beforeend", `<li class="empty" style="padding:10px">Showing the newest ${items.length} of ${r.total}. The downloads hold all of them.</li>`);
+  if (r && r.total > 500) $("tr-list").insertAdjacentHTML("beforeend", `<li class="empty" style="padding:10px">Showing the newest ${items.length} of ${r.total}. The downloads hold all of them.</li>`);
 }
 $("tr-list").onclick = async (e) => {
   const b = e.target.closest("button");

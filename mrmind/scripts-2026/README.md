@@ -1,33 +1,32 @@
-# scripts-2026: Peggy Weil's edits to the 2001 scripts
+# scripts-2026: the 2026 edits to Peggy Weil's scripts
 
-The 2001 archive is never edited. Each file here is a copy of one archive
-file with a change Peggy asked for in October 2026, and the build reads the
-copy instead of the original. `diff` a file here against the one in
-`archive/1_NeuroServer_fromVaio_MrMind/NeuroScript/Mrmind3/` to see the
-exact change; every changed line carries a `// 2026-10-19` comment.
+Since December 2026 the bot is built from Peggy's 2014 scripts
+(`archive/7_Neuroscript_090514/NeuroScript_090514`, MRMIND4). The archive is
+never edited and is not in this repository. Every change made in 2026 is one
+entry in `edits.mjs`: the file, the text to find, the text to put in its place,
+and a note saying who asked. The build (`engine/build/compile.mjs`) applies the
+edits to a copy of each file and compiles that copy.
 
-To build the untouched 2001 bot instead, pass `overlay: null` to
-`buildBotJson` in `engine/build/compile.mjs`.
+To build the untouched 2014 bot, pass `overlay: null` to `buildBotJson`.
 
-The note numbers refer to Peggy's `2026_MM_Dialogue+Site_Notes`
-(Drive, `0_ReadME_2026 Notes`).
+The note numbers refer to Peggy's `2026_MM_Dialogue+Site_Notes` (October 2026);
+"Dec 2026" refers to her `MrMind2026_reprise_textfiles` and website notes.
 
-| file | change | source |
+| file | change | asked in |
 | --- | --- | --- |
-| `Defaults/OneShots.n` | the Default topic Peggy asked to delete is commented out; the Answers.n topic that depended on it can no longer fire | note 1 |
-| `Reactions/Questions.n` | new topic: a "Can you ...?" nothing else answers is reflected back as "Can you ...?" | note 2 |
-| `Issues/TrustTruth.n` | "Truth" also fires on any question containing a TRUTH word ("are you lying", "is that true", "are you telling the truth") and on "I never lie" | note 5 |
-| `Humans&Machines/Convincing.n` | "What is HQ?" now answers with Peggy's line, "I am unable to locate the HQ Quiz." The other HQ line (line 331) is untouched and waits for her rewrite | note 6 |
-| `Patterns.n` | GRINNIES also lists seven emoji faces, so a typed emoji reaches the "grinnies" topic | note 8 |
-| `Utilities/WebNameGreet.n` | "do you remember / know / recall / forget my name" reaches the user's-name topic instead of MrMind's own name topic | name bug, Oct 2 |
+| `Reactions/Questions.n` | new topic "Can you reflected": a "Can you ...?" is reflected back as "Can you ...?" unless it holds a word in `CANYOUEXCEPTIONS` | note 2; Dec 2026 |
+| `Patterns.n` | new word list `CANYOUEXCEPTIONS` (think, hear, read, ...), editable in the admin under Word lists | Dec 2026 |
+| `Patterns.n` | `GRINNIES` also lists seven emoji faces | note 8 |
+| `Issues/TrustTruth.n` | "Truth" also fires on a question holding a TRUTH word and on "I never lie" | note 5 |
+| `Humans&Machines/Convincing.n` | "What is HQ?" answers "I am unable to locate the HQ Quiz." | note 6 |
+| `Utilities/WebNameGreet.n` | "do you remember / know / recall / forget my name" reaches the user's-name topic | name bug, Oct 2 |
+| `AboutUser/UserSociety.n` | "ANS to Holidays" also follows "Holiday Greetings", so the answer after "Happy New Year" is asked for and saved to Celebrate.txt | Dec 2026 |
+| `AboutUser/UserGeneral.n` | path typo: the secret was written to `TextFiles?UserSecret.txt`, now `TextFiles\UserSecret.txt` | found Dec 2026 |
+| `AboutUser/UserGeneral.n` | "I never tell a lie." tested `"I", TRUTH` (the word I OR a truth word) and so answered every sentence holding "I"; now `I and TRUTH`. Not asked for by Peggy: flagged to her, remove the entry to undo | found Dec 2026 |
 
-Not script changes, fixed in the engine the same day: 20 Questions
-(`engine/src/runtime.js`, the pending SwitchTo chain now survives a
-WaitForResponse across turns).
+No longer needed: the October edit that retired a Default topic in
+`Defaults/OneShots.n` (Peggy had already commented it out by 2014).
 
-Asked for, not done, waiting on Peggy: holiday to April Fools (no trigger
-exists in the 2001 scripts, note 3), "different" to the difference topic
-(note 3 of the transcript), transcripts and submissions written to files
-(note 4, needs a store and her consent text), the weblab.org address (note 9),
-and the 2014 build in `7_Neuroscript_090514` (note 10, needs the folder as a
-zip).
+Not script changes, fixed in the engine: 20 Questions (Oct 2026); follow-up
+topics winning the turn after their question, which is what makes the answers
+reach their lists (Dec 2026, `engine/DEVIATIONS.md` "C1 revised").

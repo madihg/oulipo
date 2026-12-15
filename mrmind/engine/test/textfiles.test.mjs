@@ -12,7 +12,8 @@
 //      Holiday Greetings, the thinking contest, "really thinking", the name;
 //   C. the topics that save on what the user typed;
 //   D. no line carries an address: ?IPaddress stays empty;
-//   E. "Can you ...?" is reflected, except for the words in CANYOUEXCEPTIONS.
+//   E. "Can you ...?" is reflected only when no topic answers it, and never
+//      for the words in CANYOUEXCEPTIONS.
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -198,9 +199,14 @@ test("no saved line carries an IP address", () => {
 test('"Can you whistle?" is reflected', () => {
   assert.equal(say(newBot(), "Can you whistle?"), "Can you whistle?");
 });
-for (const w of ["think", "hear me", "read", "love"]) {
+for (const w of ["hear me", "love", "lie", "help me"]) {
   test(`"Can you ${w}?" is left to other topics`, () => {
     assert.notEqual(say(newBot(), `Can you ${w}?`), `Can you ${w}?`);
+  });
+}
+for (const w of ["think", "read my mind"]) {
+  test(`"Can you ${w}?" has no topic of its own, so it is reflected`, () => {
+    assert.equal(say(newBot(), `Can you ${w}?`), `Can you ${w}?`);
   });
 }
 test("the exception list is a plain word list (editable in the admin)", () => {

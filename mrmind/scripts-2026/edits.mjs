@@ -9,13 +9,9 @@
 // only its first occurrence is replaced) or { file, append, note }.
 // Lines end "\r\n" in the archive; write "\n" here and the build converts.
 
-const CANYOU_WORDS = [
-  "think#", "thought", "hear", "listen", "read", "see", "feel#", "understand",
-  "learn", "remember", "love", "lie", "dream", "talk", "speak", "type", "help",
-  "tell", "explain", "prove", "pass", "guess", "believe", "imagine", "choose",
-  "decide", "die", "laugh", "cry", "joke", "sing", "dance", "count", "add",
-  "spell", "write",
-];
+// Requests rather than questions about ability: "Can you help me?" reads
+// oddly when repeated back, so these go to MrMind's Default topics instead.
+const CANYOU_WORDS = ["help", "tell", "explain", "prove"];
 
 export const EDITS = [
   {
@@ -31,7 +27,7 @@ export const EDITS = [
     append:
       '\n// 2026-12-14 PW: words that keep "Can you ...?" from being reflected back\n' +
       '// (Reactions/Questions.n, topic "Can you reflected"). A question holding any\n' +
-      "// of these is left to the topic that already answers it. Add or remove words\n" +
+      "// of these is never reflected. Add or remove words\n" +
       "// here, or in the admin under Word lists.\n" +
       "PatternList CANYOUEXCEPTIONS is " +
       CANYOU_WORDS.map((w) => JSON.stringify(w)).join(", ") +
@@ -42,9 +38,10 @@ export const EDITS = [
     note: 'PW note 2 (Oct 2026) and her Dec 2026 ask: reflect "Can you ...?", with exceptions',
     append:
       '\n// 2026-10-19 PW note 2: a "Can you ...?" the scripts do not answer is reflected back.\n' +
-      "// 2026-12-14 PW: it fired too often, so it now stands aside for any question\n" +
-      "// holding a word in CANYOUEXCEPTIONS (Patterns.n).\n" +
-      'Topic "Can you reflected" is\n' +
+      "// 2026-12-15 PW: as a Standard topic it outscored the topics that do answer\n" +
+      "// (it fired too often). It is now a Default topic: it runs only when no\n" +
+      "// Standard topic answers, and never for a word in CANYOUEXCEPTIONS (Patterns.n).\n" +
+      'Default Topic "Can you reflected" is\n' +
       'Subjects "Questions";\n' +
       '\tIf ?CanQuestion Matches "you *"\n' +
       "\tAND NotHeard CANYOUEXCEPTIONS\n" +

@@ -14,8 +14,8 @@ The note numbers refer to Peggy's `2026_MM_Dialogue+Site_Notes` (October 2026);
 
 | file | change | asked in |
 | --- | --- | --- |
-| `Reactions/Questions.n` | new topic "Can you reflected": a "Can you ...?" is reflected back as "Can you ...?" unless it holds a word in `CANYOUEXCEPTIONS` | note 2; Dec 2026 |
-| `Patterns.n` | new word list `CANYOUEXCEPTIONS` (think, hear, read, ...), editable in the admin under Word lists | Dec 2026 |
+| `Reactions/Questions.n` | new Default topic "Can you reflected": a "Can you ...?" that no Standard topic answers is reflected back as "Can you ...?", unless it holds a word in `CANYOUEXCEPTIONS` | note 2; Dec 2026 |
+| `Patterns.n` | new word list `CANYOUEXCEPTIONS` (help, tell, explain, prove: words never reflected), editable in the admin under Word lists | Dec 2026 |
 | `Patterns.n` | `GRINNIES` also lists seven emoji faces | note 8 |
 | `Issues/TrustTruth.n` | "Truth" also fires on a question holding a TRUTH word and on "I never lie" | note 5 |
 | `Humans&Machines/Convincing.n` | "What is HQ?" answers "I am unable to locate the HQ Quiz." | note 6 |

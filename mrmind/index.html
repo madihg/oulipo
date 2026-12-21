@@ -159,7 +159,7 @@
         position: relative;
         display: grid;
         grid-template-columns: 280fr 310fr;
-        grid-template-rows: auto 1fr;
+        grid-template-rows: auto;
         column-gap: 5%;
         margin: 26px auto 0;
         max-width: 860px;
@@ -168,11 +168,10 @@
         margin: 0;
         position: relative;
       }
-      .head.you {
-        grid-row: 1 / span 2;
-      }
+      /* Both heads are 300 pixels tall in the original, tops level. */
+      .head.you,
       .head.mm {
-        margin-top: 9%;
+        grid-row: 1;
       }
       .pic {
         position: relative;
@@ -197,7 +196,7 @@
       .mm .lens {
         left: 51.6129%; /* 160 / 310 */
         width: 48.3871%; /* 150 / 310 */
-        height: 52.381%; /* 110 / 210 */
+        height: 36.6667%; /* 110 / 300 */
       }
       .lens i {
         position: absolute;
@@ -205,7 +204,7 @@
         background-repeat: no-repeat;
         background-size: var(--n) 100%;
         opacity: 0;
-        transition: opacity 2.4s ease-in-out;
+        transition: opacity 1.2s ease-in-out;
       }
       .lens i.on {
         opacity: 1;
@@ -231,17 +230,17 @@
       }
       .label.mm {
         color: var(--cyan);
-        position: static;
-        text-align: right;
-        padding-right: 6%;
-        margin-top: 4px;
+        bottom: 2%;
+        right: 6%;
       }
 
-      /* MR MIND's words: only the reply in front of you, in a bounded box. */
+      /* MR MIND's words float over the lower part of his head, as in 1998,
+         level with "Enter Your Reply" on your side. */
       #reply {
-        grid-column: 2;
-        margin-top: 4px;
-        position: relative;
+        position: absolute;
+        left: 47%;
+        right: 0;
+        top: 63%;
         height: 8.6em;
         overflow-y: auto;
         padding: 0 6px 0 0;
@@ -483,16 +482,15 @@
           margin-top: 16px;
           grid-template-rows: auto auto auto;
         }
-        .head.you {
-          grid-row: 1;
-        }
+        .head.you,
         .head.mm {
-          margin-top: 14%;
+          grid-row: 1;
         }
         .label {
           font-size: 12px;
         }
         #reply {
+          position: static;
           grid-column: 1 / -1;
           margin-top: 14px;
           height: 7.6em;
@@ -572,19 +570,18 @@
           <figure class="head mm">
             <div class="pic">
               <img
-                src="/mrmind/assets/mrmind.png"
+                src="/mrmind/assets/mrmind-full.png"
                 alt="Mr mind: a head in profile facing yours, the brain drawn as a circuit board, with a lens over it."
                 width="310"
-                height="210"
+                height="300"
               />
               <div class="lens" id="lensmm" aria-hidden="true"><i class="on"></i><i></i></div>
             </div>
             <p class="label mm">mr mind</p>
+            <div id="reply" aria-live="polite" aria-atomic="true">
+              <p class="status" id="boot">Waking MR MIND up...</p>
+            </div>
           </figure>
-
-          <div id="reply" aria-live="polite" aria-atomic="true">
-            <p class="status" id="boot">Waking MR MIND up...</p>
-          </div>
 
           <form class="ask" id="ask" autocomplete="off">
             <label class="reply" for="said">Enter Your Reply:</label>
@@ -602,12 +599,12 @@
         </div>
 
         <div class="under">
-          <p class="pw" data-pw="Advisory: 2026 paragraph drafted for PW to edit" style="margin: 0">
-            MRMIND is a computer program, not a human! He requires patience as he
+          <p style="margin: 0">
+            MRMIND is a computer program (dating from 1998) not a human! He requires patience as he
             tries to respond to you. He doesn't think or understand or feel....but
             he isn't so sure that you do either.
             <br /><br />
-            <b>2026:</b> as in 1998, transcripts of conversations are saved.
+            <b>2026:</b> As in 1998, transcripts of conversations are saved.
             They are saved anonymously: no address, no account and nothing that
             identifies you is kept, only the words typed and the name you give
             MR MIND. Answers to some of his questions are added to lists. To
@@ -654,10 +651,10 @@
               human.
             </p>
           </div>
-          <div class="wide pw" data-pw="PW still deciding: Convergence or Converging">
-            <h3>2026: The Convergence Test</h3>
+          <div class="wide">
+            <h3>2026: The Merging Test</h3>
             <p>
-              The Converging Test looks at the changing boundary between humans
+              The Merging Test looks at the changing boundary between humans
               and machines. There is still time to consider our human identity
               as we make this transition. Who or what do we want to be in
               relationship to our creations?
@@ -712,25 +709,26 @@
             MR MIND is not a modern chatbot and is not pretending to be one. He
             was written line by line in NeuroScript, a scripting language sold by
             NativeMinds of San Francisco, and he ran on their NeuroServer from
-            1998 until the operating system underneath him died in 2014. Every
-            word he says here was typed by Peggy Weil, or by Bear or J.B.
-            Zimmerman.
+            1998 until the operating system supporting him died in 2014.
           </p>
           <p>
             What runs on this page is a re-implementation of the original matching
             engine in JavaScript, built from the surviving source, from
             NativeMinds' own language manual, and from the eight patents the
             company filed. No language model is involved at any point. MR MIND
-            cannot say anything he was not already written to say, which is the
-            whole point of him.
+            cannot say anything he was not already written to say. MrMind did
+            not scrape the net, his author, Peggy Weil, read the logs, adding
+            topics and vocabulary in response to previous conversations. Every
+            word he says here was typed by Peggy Weil, or by Bear or J.B.
+            Zimmerman.
           </p>
           <p>
             He stumbles. He misreads you. He answers a question you did not ask.
-            That was true in 1998 and it is true here, and it is the part worth
-            keeping.
+            He may not say what you want to hear. That was true in 1998 and it
+            is true here.
           </p>
 
-          <details class="pw" data-pw="PW to edit">
+          <details>
           <summary>What is faithful here, and what is not</summary>
           <p>
             The engine reads the 49 NeuroScript files of Peggy Weil's last
@@ -767,13 +765,7 @@
               forgets you when you close the tab.
             </li>
             <li>
-              <b>Some frames are missing.</b> Parts of the original site drove
-              images into other frames as you talked, including the icons you
-              could win by claiming human attributes. Those frames are not in
-              the surviving archive.
-            </li>
-            <li>
-              <b>Type is larger.</b> The original was drawn for an 800 by 600
+              <b>The type is larger.</b> The original was drawn for an 800 by 600
               screen at 9 to 12 pixels. The colours, the typeface and the layout
               are the original ones, scaled up to stay readable.
             </li>
@@ -783,15 +775,16 @@
             reported in the repository.
           </p>
         </details>
-          <details class="pw" data-pw="PW draft, to edit">
+          <details>
             <summary>Where the pieces came from</summary>
             <p>
               MrMind, written in NativeMind&rsquo;s NeuroScript ran on a
               donated T1 line from 1998 to 2014 until it became impossible to
-              run the code any longer on evolving equipment and OS standards.
+              run the code any longer due to obsolescent equipment and evolving OS
+              standards.
               The source, the compiled bot, the server binary and conversation
               database and the website and the conversation databases were
-              kept by Peggy weil, and shared in August 2026. NativeMinds&rsquo;
+              kept by Peggy Weil, and shared in August 2026. NativeMinds&rsquo;
               NeuroScript manual was found inside the archive itself, in the
               help folder shipped with NeuroServer 2.2.
             </p>
@@ -800,9 +793,9 @@
 
         <div id="credits">
           <h4>Credits</h4>
-          <p class="credits pw" data-pw="Credits: PW to supply or approve">
+          <p class="credits">
           <b>MR MIND created and produced by</b>
-          <span class="name">Peggy Weil</span><br />
+          <a class="name" href="https://pweilstudio.com/" target="_blank" rel="noopener">Peggy Weil</a><br />
           <b>Creative producer (1998)</b> <span class="name">David Steuer</span><br />
           <b>Bot scripting</b>
           <span class="name">Bear, J.B. Zimmerman and Peggy Weil</span><br />
@@ -867,7 +860,6 @@
         let top = a;
         const at = (i) => `${(i / (frames - 1)) * 100}% 0`;
         a.style.backgroundPosition = at(0);
-        if (still) return;
         setTimeout(function next() {
           n = (n + 1) % frames;
           const under = top === a ? b : a;
@@ -878,8 +870,8 @@
           setTimeout(next, everyMs);
         }, offsetMs);
       }
-      cycle("lensyou", 13, 7000, 5000);
-      cycle("lensmm", 15, 7000, 8500);
+      cycle("lensyou", 13, 3500, 1500);
+      cycle("lensmm", 15, 3500, 3200);
 
       // ---- the conversation -----------------------------------------------
       const replyBox = document.getElementById("reply");

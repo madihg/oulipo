@@ -881,3 +881,17 @@ its 25.68% over **25 conversations and 6,187 user statements**, the 11 December
 same session. The archive's figure was computed before roughly 970 further
 console turns were appended. It describes an earlier snapshot of this database,
 not the rows we replay. Treat it as a band to land in, not a number to hit.
+
+## Unbound *1 after a pattern list (Dec 2026)
+
+`Issues/Emotion.n` "are you happy?" and "are you angry?" test
+`?FactQuestion Contains YOU+GOODMOOD` (or `+BADMOOD`) and then say
+`"Do I seem " + *1 + " to you?"` and `"I'm never " + *1`. The pattern holds no
+`*`, so under the star-buffer rules in spec/B §6 `*1` is empty and MR MIND said
+"Do I seem  to you?" and "I'm never ". Peggy Weil reports (16 Dec 2026) that the
+original and the 2014 site said "Do I seem happy to you?" and "I'm never sad".
+
+The engine now does this: when a pattern has no `*` of its own and ends in a
+PatternList, `*1` holds the entry of that list it matched. A scan of the 2014
+build finds these two topics as the only ones that use a `*` buffer their
+patterns never bind, so nothing else changes. Test: `engine/test/tailstar.test.mjs`.

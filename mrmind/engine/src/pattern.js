@@ -751,9 +751,27 @@ export function compilePattern(patternValue, env) {
     path: r.path,
     program: compilePatternString(r.text),
   }));
+  // DEVIATION "unbound *1 after a pattern list" (engine/DEVIATIONS.md):
+  // a pattern with no `*` of its own that ends in a PatternList, such as
+  // YOU+GOODMOOD in "are you happy?", fills *1 with the list entry it matched.
+  let tailList = null;
+  if (
+    patternValue &&
+    patternValue.t === "concat" &&
+    Array.isArray(patternValue.args) &&
+    patternValue.args.length > 1
+  ) {
+    const last = patternValue.args[patternValue.args.length - 1];
+    if (last && last.t === "symbol") {
+      tailList = renderPattern(last, env)
+        .results.map((r) => r.text.trim())
+        .filter((t) => t && !/[*#^%]/.test(t));
+    }
+  }
   return {
     kind: "CompiledPattern",
     source: patternValue,
+    tailList,
     renderings,
     warnings: state.warnings,
     truncated: state.truncated,
@@ -825,6 +843,25 @@ export function matchPattern(compiled, inputTokens, mode, options) {
       stars[slot.sigil][slot.index] = strip ? stripCapturedValue(raw) : raw;
     }
     const whole = text.slice(hit.start, hit.end);
+    if (pat.tailList && pat.tailList.length && stars["*"][1] == null) {
+      const w = whole.replace(/[\s.,!?;:]+$/, "").toLowerCase();
+      let best = "";
+      for (const t of pat.tailList) {
+        const tl = t.toLowerCase();
+        if (
+          tl.length > best.length &&
+          w.endsWith(tl) &&
+          (w.length === tl.length || !isWordChar(w[w.length - tl.length - 1]))
+        )
+          best = t;
+      }
+      if (best) {
+        const at = whole.toLowerCase().lastIndexOf(best.toLowerCase());
+        const raw = at >= 0 ? whole.slice(at, at + best.length) : best;
+        starsRaw["*"][1] = raw;
+        stars["*"][1] = strip ? stripCapturedValue(raw) : raw;
+      }
+    }
     return {
       stars,
       starsRaw,
